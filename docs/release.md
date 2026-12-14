@@ -605,6 +605,9 @@ The release job:
       compared.
 - [ ] README, `docs/*`, `docs/releases/0.10.0.md`, changelog/release notes and the unsigned warning
       are current.
+- [ ] Both release detail and updater notes for the source version exist and are nonempty.
+      Run `node scripts/check-release-notes.mjs`; the workflow preflight enforces this before
+      scheduling any matrix build.
 - [ ] No secrets, private keys or customer data are in the diff or fixtures.
 - [ ] The GitHub environment `desktop-release` exists with the owner as required reviewer.
 - [ ] `TAURI_SIGNING_PRIVATE_KEY` and, if used, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` exist.

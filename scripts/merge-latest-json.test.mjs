@@ -141,6 +141,25 @@ describe("merge-latest-json", () => {
     expect(result.stderr).toContain("unknown platform");
   });
 
+  it("uses the explicit updater notes file rather than fallback text", () => {
+    const dist = makeReleaseDist();
+    const file = dist.path("release-update.md");
+    dist.put("release-update.md", "  Actual update notes\n");
+    const result = mergeLatestJson(dist.dir, { notes: "", "notes-file": file });
+    expect(result.status).toBe(0);
+    expect(result.manifest.notes).toBe("Actual update notes");
+  });
+
+  it.each(["missing", "empty"])("rejects %s explicitly requested notes", (kind) => {
+    const dist = makeReleaseDist();
+    const file = dist.path("release-update.md");
+    if (kind === "empty") dist.put("release-update.md", " \n");
+    const result = mergeLatestJson(dist.dir, { notes: "", "notes-file": file });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("notes file");
+    expect(result.manifest).toBeNull();
+  });
+
   it("produces a manifest that validates against contracts/latest.schema.json", () => {
     const dist = makeReleaseDist();
     const result = mergeLatestJson(dist.dir);
