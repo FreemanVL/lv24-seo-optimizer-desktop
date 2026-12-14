@@ -21,6 +21,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readRequiredNotes } from "./check-release-notes.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -347,10 +348,14 @@ if (!notes) {
     "--notes-file",
     join(root, "docs", "releases", `${version}.md`),
   );
-  if (existsSync(notesFile)) {
+  if (valueAfter("--notes-file", "")) {
+    try {
+      notes = readRequiredNotes(notesFile);
+    } catch (error) {
+      fail(error.message);
+    }
+  } else if (existsSync(notesFile)) {
     notes = readFileSync(notesFile, "utf8").trim();
-  } else if (valueAfter("--notes-file", "")) {
-    fail(`notes file not found: ${notesFile}`);
   }
 }
 if (!notes) notes = `LV24 SEO Optimizer Desktop ${version}`;

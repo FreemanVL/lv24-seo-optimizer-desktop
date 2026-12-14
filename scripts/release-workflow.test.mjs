@@ -12,6 +12,13 @@ describe("desktop release workflow invariants", () => {
     expect(ci).toMatch(/- name: linux-x64\s+(?:#[^\n]*\n\s+)*os: ubuntu-24\.04\s+target: x86_64-unknown-linux-gnu/);
     expect(workflow).toMatch(/- name: linux-x64\s+artifact: linux-x64\s+os: ubuntu-22\.04\s+target: x86_64-unknown-linux-gnu/);
   });
+  it("checks both release notes before scheduling matrix builds", () => {
+    const gate = workflow.indexOf("run: node scripts/check-release-notes.mjs");
+    const build = workflow.indexOf("\n  build:");
+    expect(gate).toBeGreaterThan(-1);
+    expect(build).toBeGreaterThan(gate);
+    expect(workflow).toContain('        --notes-file "docs/releases/${VERSION}-update.md"');
+  });
   it("checksums the macOS sidecar after ad-hoc signing and before packaging", () => {
     const sign = workflow.indexOf("- name: Ad-hoc sign bundled macOS sidecar");
     const verify = workflow.indexOf("- name: Verify sidecar and record the built checksum");

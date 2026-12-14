@@ -146,6 +146,9 @@ jobs:
           if (tag) console.log(`tag: ${tag}`);
           NODE
 
+      - name: Require release and updater notes before matrix build
+        run: node scripts/check-release-notes.mjs
+
   build:
     name: Build ${{ matrix.name }}
     needs: preflight
