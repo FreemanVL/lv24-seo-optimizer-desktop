@@ -56,8 +56,8 @@ export const PropertiesPanel = observer(function PropertiesPanel() {
   const unconfigured = properties.rows.length - configured.length;
 
   return (
-    <Card>
-      <div className="card-header">
+    <Card className="dash-properties">
+      <div className="dash-panel-head">
         <div>
           <h2>{t("dashboard.properties")}</h2>
           <p className="muted small">{t("dashboard.propertiesHint")}</p>
@@ -112,29 +112,36 @@ export const PropertiesPanel = observer(function PropertiesPanel() {
       ) : properties.hasData ? (
         <>
           {project && (project.name || project.baseUrl) ? (
-            <dl className="onboarding-summary">
+            <dl className="dash-project-facts">
               {project.name ? (
-                <>
+                <div className="dash-project-fact">
                   <dt>{t("dashboard.propertiesProject")}</dt>
                   <dd>{project.name}</dd>
-                </>
+                </div>
               ) : null}
               {project.baseUrl ? (
-                <>
+                <div className="dash-project-fact">
                   <dt>{t("dashboard.propertiesBaseUrl")}</dt>
-                  <dd><code>{project.baseUrl}</code></dd>
-                </>
+                  <dd>
+                    <code>{project.baseUrl}</code>
+                  </dd>
+                </div>
               ) : null}
               {project.defaultProperty ? (
-                <>
+                <div className="dash-project-fact">
                   <dt>{t("dashboard.propertiesDefaultProperty")}</dt>
-                  <dd><code>{project.defaultProperty}</code></dd>
-                </>
+                  <dd>
+                    <code>{project.defaultProperty}</code>
+                  </dd>
+                </div>
               ) : null}
             </dl>
           ) : null}
 
-          <Table caption={t("dashboard.properties")}>
+          <Table
+            caption={t("dashboard.properties")}
+            className="dash-table dash-properties-table"
+          >
             <thead>
               <tr>
                 <th scope="col">{t("dashboard.propertiesProvider")}</th>
@@ -148,16 +155,28 @@ export const PropertiesPanel = observer(function PropertiesPanel() {
                 const labelKey = providerLabelKey(row.provider);
                 return (
                   <tr key={row.provider}>
-                    <td>{labelKey ? t(labelKey) : row.provider}</td>
-                    <td>{row.target ?? t("common.none")}</td>
-                    <td>
+                    <td data-label={t("dashboard.propertiesProvider")}>
+                      <strong>
+                        {labelKey ? t(labelKey) : row.provider}
+                      </strong>
+                    </td>
+                    <td data-label={t("dashboard.propertiesTarget")}>
+                      {row.target ? (
+                        <code className="dash-target">{row.target}</code>
+                      ) : (
+                        <span className="muted">{t("common.none")}</span>
+                      )}
+                    </td>
+                    <td data-label={t("dashboard.propertiesToken")}>
                       <Badge tone={tokenTone(row.token)}>
                         {t(TOKEN_KEYS[row.token])}
                       </Badge>
                     </td>
-                    <td>
+                    <td data-label={t("dashboard.propertiesReady")}>
                       <Badge tone={row.ready ? "success" : "neutral"}>
-                        {row.ready ? t("service.ready") : t("service.notReady")}
+                        {row.ready
+                          ? t("service.ready")
+                          : t("service.notReady")}
                       </Badge>
                     </td>
                   </tr>
@@ -167,8 +186,10 @@ export const PropertiesPanel = observer(function PropertiesPanel() {
           </Table>
 
           {unconfigured > 0 ? (
-            <p className="muted small">
-              {t("dashboard.propertiesNotConfiguredCount", { count: unconfigured })}{" "}
+            <p className="muted small dash-properties-foot">
+              {t("dashboard.propertiesNotConfiguredCount", {
+                count: unconfigured,
+              })}{" "}
               <Link to={ROUTES.settings}>
                 {t("dashboard.propertiesOpenSettings")}
               </Link>
