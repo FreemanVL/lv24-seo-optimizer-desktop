@@ -6,7 +6,7 @@ telemetry, no local HTTP API, no SERP scraping.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Status: released](https://img.shields.io/badge/status-released-brightgreen.svg)](#status)
-[![Bundled engine: lv24-seo 0.18.0](https://img.shields.io/badge/engine-lv24--seo%200.18.0-informational.svg)](docs/releases/0.10.0.md)
+[![Engine pin: lv24-seo 0.18.2](https://img.shields.io/badge/engine-lv24--seo%200.18.2-informational.svg)](docs/releases/0.10.1.md)
 
 **Docs:** [Architecture](docs/ARCHITECTURE.md) · [Agent entry](AGENTS.md) · [Engine repo](https://github.com/LevapVeeskela/lv24-seo-optimizer)
 
@@ -25,12 +25,12 @@ telemetry, no local HTTP API, no SERP scraping.
 
 | Item | Value |
 |---|---|
-| Version | Published `0.10.0` (2026-12-16); previous `0.9.9` (2026-11-20) |
-| Ship state | 0.10.0 published on GitHub Releases for Windows x64, Linux x64 and macOS arm64/x64; 0.9.9 remains available for rollback |
+| Version | Published `0.10.0` (2026-12-16); source candidate `0.10.1` (engine `0.18.2`); previous `0.9.9` (2026-11-20) |
+| Ship state | 0.10.0 remains the published release for Windows x64, Linux x64 and macOS arm64/x64; 0.10.1 is a source candidate pending qualification |
 | Visibility | public, Apache-2.0 |
 | Repo | <https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop> |
 | Prod | none — local app; updater manifest at `releases/latest/download/latest.json` |
-| Engine | Desktop 0.10.0 bundles `lv24-seo 0.18.0`; Desktop 0.9.9 bundles `0.15.3` |
+| Engine | published 0.10.0 bundles `lv24-seo 0.18.0`; source candidate 0.10.1 requires `0.18.2`; published 0.9.9 bundles `0.15.3` |
 | Auto-update | Windows NSIS, macOS `.app`, Linux AppImage; deb/rpm/portable ZIP are manual |
 
 ## At a glance
@@ -84,7 +84,7 @@ $env:LV24_SEO_BIN = "C:\path\to\lv24-seo.exe"; npm run tauri dev
 
 The shell resolves `LV24_SEO_BIN`, the bundled `engine/lv24-seo/` resource, a flat `lv24-seo/`
 resource, a Linux AppImage tree, or a sibling `lv24-seo/` folder. An `lv24-seo` on `PATH` is ignored
-unless `LV24_SEO_ALLOW_PATH_ENGINE=1` is set. An engine older than `0.18.0` is reported as
+unless `LV24_SEO_ALLOW_PATH_ENGINE=1` is set. An engine older than `0.18.2` is reported as
 incompatible; nothing is downloaded automatically.
 
 ## Architecture in five lines
@@ -144,4 +144,4 @@ Apache-2.0. See [LICENSE](LICENSE). Provider data belongs to the property owner;
 not resell it.
 
 
-Current recovery contract: Desktop 0.10.0 bundles engine 0.18.0 (schema 17). The previous Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.10.0.md for released features and limitations.
+Source candidate recovery contract: engine 0.18.2 (schema 17). The published Desktop 0.10.0 bundles engine 0.18.0; previous Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.10.1.md for candidate notes and docs/releases/0.10.0.md for the released 0.10.0 features and limitations.

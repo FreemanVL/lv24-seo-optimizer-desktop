@@ -12,7 +12,7 @@ its checksums, its updater signatures or its engine version does not ship.
 
 `0.2.0` was the first multi-platform release; `0.10.0` is the latest published release (2026-12-16),
 `0.9.9` (2026-11-20) is the previous line and `0.9.8` is the line before that. `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
-`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback:
+`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The source candidate is `0.10.1` (engine `0.18.2`) and has not been released:
 
 - **Windows x64:** unsigned NSIS installer, signed updater `.exe`, portable ZIP.
 - **Linux x64:** AppImage (signed updater), deb and rpm (manual-only).
@@ -27,12 +27,12 @@ Auto-update is enabled for Windows NSIS, macOS `.app` and Linux AppImage. deb, r
 portable ZIP are manual-only; the UI disables in-app installation for those bundle types and links
 to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.10.0`) manually once.
 
-Release preconditions (for the 0.10.0 release):
+Release preconditions (for the 0.10.1 source candidate; published release remains 0.10.0):
 
-- `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` all say `0.10.0`.
-- `scripts/cli-checksums.json` says `0.18.0` and the workflow runs with `engine_version=0.18.0`.
+- `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` all say `0.10.1`.
+- `scripts/cli-checksums.json` says `0.18.2` and the workflow runs with `engine_version=0.18.2`.
   The release gate rejects a mismatch.
-- `MIN_ENGINE_VERSION` in `src-tauri/src/commands.rs` is `0.18.0`, equal to the `0.10.0` bundle. An
+- `MIN_ENGINE_VERSION` in `src-tauri/src/commands.rs` is `0.18.2`, equal to the `0.10.1` bundle. An
   older engine is reported as incompatible; the desktop does not run commands against it. Verify the
   gate and the pin agree before publishing.
 - CI (web, Rust matrix, contract drift) is green on the exact release commit. The contracts were
@@ -159,11 +159,11 @@ match the pin before uploading.
 
 ### Engine compatibility
 
-- A release build bundles the exact pinned engine version. The `0.10.0` release bundles
-  `lv24-seo 0.18.0`; the previous `0.9.9` bundles `lv24-seo 0.15.3`.
+- A release build bundles the exact pinned engine version. The `0.10.1` source candidate bundles
+  `lv24-seo 0.18.2`; published `0.10.0` bundles `0.18.0`; previous `0.9.9` bundles `lv24-seo 0.15.3`.
 - The shell accepts an engine whose version is at least `MIN_ENGINE_VERSION` and marks an older one
   incompatible with a notice. It does not silently migrate commands to an older engine. The current
-  source gates at `0.18.0`.
+  source gates at `0.18.2`.
 - A development build may use `LV24_SEO_BIN` with another version; the shell records it as source
   `env` and checks the minimum version. The current UI shows the engine version, not a separate
   path/source panel. A `PATH` engine is used only when `LV24_SEO_ALLOW_PATH_ENGINE=1` is set.
@@ -176,14 +176,14 @@ Trigger: **Actions → Desktop build → Run workflow**. It has no push, pull-re
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `engine_version` | string | `0.18.0` for the 0.10.0 release | exact `lv24-seo` version bundled in the sidecar |
+| `engine_version` | string | `0.18.2` for the 0.10.1 source candidate | exact `lv24-seo` version bundled in the sidecar |
 | `signed` | boolean | `false` | request OS signing/notarization; requires paid certificates that this project does not buy |
 | `publish` | boolean | `false` | create a GitHub release after every matrix build passes |
 | `tag` | string | empty | `vX.Y.Z` release tag; required when `publish=true` |
 
 The `engine_version` input must equal `scripts/cli-checksums.json`; the release gate rejects the
 manifest mismatch. The workflow input default and the pin name the same version and are bumped
-together in the release commit (`0.18.0` for the `0.10.0` release). A different value is allowed for a
+together in the release commit (`0.18.2` for the `0.10.1` source candidate). A different value is allowed for a
 rebuild only when `scripts/cli-checksums.json` is updated in the same commit.
 
 ### Matrix
@@ -239,7 +239,7 @@ call, starts slowly, is AV-prone and cannot be signed correctly on macOS.
 ```bash
 # Build on the matching host; PyInstaller does not cross-compile.
 python scripts/build-sidecar.py \
-  --engine-version 0.18.0 \
+  --engine-version 0.18.2 \
   --target x86_64-pc-windows-msvc \
   --out src-tauri/engine
 ```
@@ -266,7 +266,7 @@ adjacent.
 node scripts/verify-sidecar.mjs \
   --root src-tauri/engine \
   --target x86_64-pc-windows-msvc \
-  --engine-version 0.18.0
+  --engine-version 0.18.2
 ```
 
 The strict verifier checks:
@@ -286,7 +286,7 @@ job runs the verifier with `--no-hash` (alias `--allow-rebuild`):
 node scripts/verify-sidecar.mjs \
   --root src-tauri/engine \
   --target x86_64-pc-windows-msvc \
-  --engine-version 0.18.0 \
+  --engine-version 0.18.2 \
   --no-hash \
   --report release/sidecar-checksums-x86_64-pc-windows-msvc.json
 ```
@@ -310,7 +310,7 @@ release build**:
 {
   "schemaVersion": 1,
   "engine": "lv24-seo",
-  "version": "0.18.0",
+  "version": "0.18.2",
   "python": "3.12",
   "pydantic": "2.14.4",
   "typer": "0.29.3",
@@ -340,8 +340,8 @@ release build**:
 }
 ```
 
-The values above illustrate the shape; the committed file is authoritative. For the `0.10.0`
-release, all four targets in the committed `0.18.0` pin have `null` SHA-256 and size until each
+The values above illustrate the shape; the committed file is authoritative. For the `0.10.1`
+candidate, all four targets in the committed `0.18.2` pin have `null` SHA-256 and size until each
 target is rebuilt and reviewed on a matching host; a pin from an older engine does not carry over
 because the executable changes with the engine. `null` means “not pinned yet”. After a verified local
 build, compute the hash and commit the 64-hex value plus size in a focused PR
@@ -593,18 +593,18 @@ The release job:
 ### Preflight (before running the workflow)
 
 - [ ] CI is green on the pull request that contains the release commit.
-- [ ] `package.json`, `tauri.conf.json`, `Cargo.toml` and the intended tag agree (`0.10.0`).
-- [ ] `scripts/cli-checksums.json` says `0.18.0` and `engine_version=0.18.0` will be supplied.
-- [ ] The `engine_version` workflow input default matches the pin (`0.18.0`); the release gate compares
+- [ ] `package.json`, `tauri.conf.json`, `Cargo.toml` and the intended tag agree (`0.10.1`).
+- [ ] `scripts/cli-checksums.json` says `0.18.2` and `engine_version=0.18.2` will be supplied.
+- [ ] The `engine_version` workflow input default matches the pin (`0.18.2`); the release gate compares
       it with `scripts/cli-checksums.json`.
 - [ ] Contracts were regenerated from the pinned engine and match
       `scripts/cli-checksums.json`.
-- [ ] `MIN_ENGINE_VERSION` is `0.18.0` and equals the pin.
+- [ ] `MIN_ENGINE_VERSION` is `0.18.2` and equals the pin.
 - [ ] The local release build you reviewed matches the pinned SHA-256 and size in
       `scripts/cli-checksums.json` (strict `verify-sidecar.mjs`), or that target is explicitly
-      `null` because its `0.18.0` sidecar has not been rebuilt yet. CI rebuilds are recorded, not
+      `null` because its `0.18.2` sidecar has not been rebuilt yet. CI rebuilds are recorded, not
       compared.
-- [ ] README, `docs/*`, `docs/releases/0.10.0.md`, changelog/release notes and the unsigned warning
+- [ ] README, `docs/*`, `docs/releases/0.10.1.md`, changelog/release notes and the unsigned warning
       are current.
 - [ ] Both release detail and updater notes for the source version exist and are nonempty.
       Run `node scripts/check-release-notes.mjs`; the workflow preflight enforces this before
@@ -616,7 +616,7 @@ The release job:
 
 ### Build-only run
 
-1. Run **Desktop build** with `publish=false`, `engine_version=0.18.0` and `signed=false`.
+1. Run **Desktop build** with `publish=false`, `engine_version=0.18.2` and `signed=false`.
 2. Wait for all four matrix jobs.
 3. Download each artifact.
 4. On a clean machine/VM per OS, install and launch **offline**:
@@ -628,14 +628,14 @@ The release job:
 5. Confirm the updater panel reports the bundle type correctly: NSIS/AppImage/app can update;
    portable/deb/rpm/MSI show the manual-only hint and link to the release page.
 6. Open `sidecar-checksums-<target>.json` from the artifact: `ok` is true, `hashPolicy` is
-   `rebuild`, `sha256` is a 64-hex digest, `size` is positive and `actualVersion` is `0.18.0`. It
+   `rebuild`, `sha256` is a 64-hex digest, `size` is positive and `actualVersion` is `0.18.2`. It
    will not equal the reviewed pin; that is expected.
 
 ### Publish run
 
 1. Update `scripts/cli-checksums.json` in a PR if the reviewed local build or engine pin changed;
    merge it.
-2. Run **Desktop build** with `publish=true`, the final `tag` (`v0.10.0`), `engine_version=0.18.0`
+2. Run **Desktop build** with `publish=true`, the final new `tag` (`v0.10.1`, never rewriting `v0.10.0`), `engine_version=0.18.2`
    and `signed=false` (unless certificates are actually configured).
 3. Approve the `desktop-release` environment as the repository owner. The release job also requires
    the actor to be the repository owner; a non-owner run is skipped.
