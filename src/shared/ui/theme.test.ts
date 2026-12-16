@@ -22,7 +22,7 @@ describe("dark theme accessibility", () => {
     const pairs = [
       ["--text", "--canvas"], ["--text", "--surface"], ["--text-muted", "--surface"],
       ["--text-muted", "--surface-hover"], ["--text-code", "--inset"],
-      ["--accent", "--accent-subtle"], ["--danger", "--danger-subtle"],
+      ["--accent", "--accent-subtle"], ["--success", "--success-subtle"], ["--success", "--surface"], ["--danger", "--danger-subtle"],
       ["--warning", "--warning-subtle"], ["--info", "--info-subtle"],
       ["--text-on-accent", "--accent"], ["--text-on-danger", "--danger"],
     ];
