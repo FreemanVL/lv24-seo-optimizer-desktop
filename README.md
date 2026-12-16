@@ -5,8 +5,8 @@ engine.** Tauri v2 + React; the Python CLI remains the engine of record. No clou
 telemetry, no local HTTP API, no SERP scraping.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange.svg)](#status)
-[![Source engine: lv24-seo 0.18.0](https://img.shields.io/badge/engine-lv24--seo%200.18.0-informational.svg)](docs/releases/0.10.0.md)
+[![Status: released](https://img.shields.io/badge/status-released-brightgreen.svg)](#status)
+[![Bundled engine: lv24-seo 0.18.0](https://img.shields.io/badge/engine-lv24--seo%200.18.0-informational.svg)](docs/releases/0.10.0.md)
 
 **Docs:** [Architecture](docs/ARCHITECTURE.md) · [Agent entry](AGENTS.md) · [Engine repo](https://github.com/LevapVeeskela/lv24-seo-optimizer)
 
@@ -25,12 +25,12 @@ telemetry, no local HTTP API, no SERP scraping.
 
 | Item | Value |
 |---|---|
-| Version | Source candidate `0.10.0`; published `0.9.9` (2026-11-20) |
-| Ship state | 0.10.0 pending release qualification; 0.9.9 remains published for Windows x64, Linux x64 and macOS arm64/x64 |
+| Version | Published `0.10.0` (2026-12-16); previous `0.9.9` (2026-11-20) |
+| Ship state | 0.10.0 published on GitHub Releases for Windows x64, Linux x64 and macOS arm64/x64; 0.9.9 remains available for rollback |
 | Visibility | public, Apache-2.0 |
 | Repo | <https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop> |
 | Prod | none — local app; updater manifest at `releases/latest/download/latest.json` |
-| Engine | published 0.9.9 bundles 0.15.3; source candidate requires 0.18.0 |
+| Engine | Desktop 0.10.0 bundles `lv24-seo 0.18.0`; Desktop 0.9.9 bundles `0.15.3` |
 | Auto-update | Windows NSIS, macOS `.app`, Linux AppImage; deb/rpm/portable ZIP are manual |
 
 ## At a glance
@@ -54,13 +54,13 @@ Verify `SHA256SUMS.txt` before running an installer.
 
 | Platform | Assets | Auto-update |
 |---|---|---|
-| Windows 10/11 x64 | `LV24.SEO.Optimizer_0.9.9_x64-setup.exe` (+ `.exe.sig`), `LV24-SEO-Optimizer_0.9.9_x64-portable.zip` | NSIS only; portable ZIP is manual |
-| Linux x64 | `LV24.SEO.Optimizer_0.9.9_amd64.AppImage` (+ `.AppImage.sig`), `.deb`, `.rpm` | AppImage only; deb/rpm are manual |
-| macOS 13+ arm64/x64 | `LV24.SEO.Optimizer_0.9.9_aarch64.dmg` / `_x64.dmg`, `.app.tar.gz` (+ `.sig`) | `.app` only; DMG is the first install |
+| Windows 10/11 x64 | `LV24.SEO.Optimizer_0.10.0_x64-setup.exe` (+ `.exe.sig`), `LV24-SEO-Optimizer_0.10.0_x64-portable.zip` (+ `.zip.sha256`) | NSIS only; portable ZIP is manual |
+| Linux x64 | `LV24.SEO.Optimizer_0.10.0_amd64.AppImage` (+ `.AppImage.sig`), `LV24.SEO.Optimizer_0.10.0_amd64.deb` (+ `.deb.sig`), `LV24.SEO.Optimizer-0.10.0-1.x86_64.rpm` (+ `.rpm.sig`) | AppImage only; deb/rpm are manual |
+| macOS 13+ arm64/x64 | `LV24.SEO.Optimizer_0.10.0_aarch64.dmg` / `LV24.SEO.Optimizer_0.10.0_x64.dmg`, `.app.tar.gz` (+ `.sig`) | `.app` only; DMG is the first install |
 
 The Windows NSIS installer needs WebView2 (shipped with Windows 11 and most updated Windows 10; the
 installer can fetch it). macOS uses **System Settings → Privacy & Security → Open Anyway** on first
-launch. Full install notes and limitations: [`docs/releases/0.9.9.md`](docs/releases/0.9.9.md).
+launch. Full install notes and limitations: [`docs/releases/0.10.0.md`](docs/releases/0.10.0.md); previous release: [`docs/releases/0.9.9.md`](docs/releases/0.9.9.md).
 
 ## Quick start (5 verified commands)
 
@@ -144,4 +144,4 @@ Apache-2.0. See [LICENSE](LICENSE). Provider data belongs to the property owner;
 not resell it.
 
 
-Source candidate recovery contract: engine 0.18.0 (schema 17). The released Desktop 0.9.9 still bundles engine 0.15.3. See docs/releases/0.10.0.md for qualification and limitations.
+Current recovery contract: Desktop 0.10.0 bundles engine 0.18.0 (schema 17). The previous Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.10.0.md for released features and limitations.
