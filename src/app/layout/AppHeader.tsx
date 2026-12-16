@@ -20,6 +20,9 @@ const SECTION_KEYS: Record<string, MessageKey> = {
   "/integrations": "nav.integrations",
   "/onboarding": "onboarding.title",
   "/diagnostics": "nav.diagnostics",
+  "/logs": "nav.logs",
+  "/tasks": "nav.tasks",
+  "/portfolio": "nav.portfolio",
 };
 
 const LOCALE_LABELS: Record<Locale, string> = {

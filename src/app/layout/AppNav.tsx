@@ -23,16 +23,16 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: ROUTES.dashboard, key: "nav.dashboard", icon: "dashboard" },
-  { to: ROUTES.reports, key: "nav.reports", icon: "reports" },
-  { to: ROUTES.crawl, key: "nav.crawl", icon: "crawl" },
-  { to: ROUTES.logs, key: "nav.logs", icon: "logs" },
-  { to: ROUTES.tasks, key: "nav.tasks", icon: "tasks" },
-  { to: ROUTES.diagnostics, key: "nav.diagnostics", icon: "diagnostics" },
   { to: ROUTES.portfolio, key: "nav.portfolio", icon: "portfolio" },
+  { to: ROUTES.crawl, key: "nav.crawl", icon: "crawl" },
+  { to: ROUTES.recommendations, key: "nav.recommendations", icon: "recommendations" },
+  { to: ROUTES.reports, key: "nav.reports", icon: "reports" },
+  { to: ROUTES.tasks, key: "nav.tasks", icon: "tasks" },
+  { to: ROUTES.logs, key: "nav.logs", icon: "logs" },
+  { to: ROUTES.diagnostics, key: "nav.diagnostics", icon: "diagnostics" },
   { to: ROUTES.integrations, key: "nav.integrations", icon: "integrations" },
   { to: ROUTES.settings, key: "nav.settings", icon: "settings" },
   { to: ROUTES.config, key: "nav.config", icon: "config" },
-  { to: ROUTES.recommendations, key: "nav.recommendations", icon: "recommendations" },
 ];
 
 function NavIcon({ name }: { name: IconName }) {
