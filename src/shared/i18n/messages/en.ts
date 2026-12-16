@@ -1,4 +1,8 @@
 export const en = {
+  "nav.group.workspace": "Workspace",
+  "nav.group.analysis": "Analysis",
+  "nav.group.operations": "Operations",
+  "nav.group.preferences": "Preferences",
   "app.title": "LV24 SEO",
   "app.subtitle": "Local SEO control plane",
   "app.skipToContent": "Skip to main content",

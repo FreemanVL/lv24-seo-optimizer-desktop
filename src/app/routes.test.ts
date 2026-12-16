@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/shared/i18n/messages/en";
-import { NAV_ITEMS } from "./layout/AppNav";
+import { NAV_GROUPS, NAV_ITEMS } from "./layout/AppNav";
 import { ROUTES } from "./routes";
 
 describe("routes and navigation", () => {
@@ -51,5 +51,13 @@ describe("routes and navigation", () => {
   it("keeps one nav entry per route", () => {
     const paths = NAV_ITEMS.map((item) => item.to);
     expect(new Set(paths).size).toBe(paths.length);
+  });
+});
+
+describe("navigation groups", () => {
+  it("covers every primary route exactly once in workflow order", () => {
+    expect(NAV_GROUPS.flatMap((group) => [...group.items])).toEqual(NAV_ITEMS);
+    expect(NAV_GROUPS.map((group) => group.items.length)).toEqual([2, 3, 3, 3]);
+    for (const group of NAV_GROUPS) expect(en[group.key].trim()).not.toBe("");
   });
 });

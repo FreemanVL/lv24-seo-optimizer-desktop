@@ -1,6 +1,10 @@
 import type { Messages } from "./en";
 
 export const ru: Messages = {
+  "nav.group.workspace": "\u0420\u0430\u0431\u043e\u0447\u0430\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
+  "nav.group.analysis": "\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430",
+  "nav.group.operations": "\u041e\u043f\u0435\u0440\u0430\u0446\u0438\u0438",
+  "nav.group.preferences": "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438",
   "indexingAuto.title": "Автоматизация индексации",
   "indexingAuto.subtitle": "Очередь индексации с учётом квот, запуски и задание планировщика (только чтение).",
   "indexingAuto.cadence": "Ежедневно в {time} (планировщик ОС)",

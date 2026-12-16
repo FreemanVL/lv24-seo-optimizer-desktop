@@ -130,23 +130,34 @@ function NavIcon({ name }: { name: IconName }) {
   }
 }
 
+export const NAV_GROUPS = [
+  { key: "nav.group.workspace", items: NAV_ITEMS.slice(0, 2) },
+  { key: "nav.group.analysis", items: NAV_ITEMS.slice(2, 5) },
+  { key: "nav.group.operations", items: NAV_ITEMS.slice(5, 8) },
+  { key: "nav.group.preferences", items: NAV_ITEMS.slice(8) },
+] as const;
+
 export function AppNav() {
   const { t } = useI18n();
   return (
     <nav className="sidebar-nav" aria-label={t("nav.primary")}>
-      <p className="sidebar-nav-label">{t("nav.primary")}</p>
-      {NAV_ITEMS.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === ROUTES.dashboard}
-          className={({ isActive }) =>
-            `sidebar-link${isActive ? " active" : ""}`
-          }
-        >
-          <NavIcon name={item.icon} />
-          <span>{t(item.key)}</span>
-        </NavLink>
+      {NAV_GROUPS.map((group) => (
+        <div className="sidebar-nav-group" key={group.key} role="group" aria-label={t(group.key)}>
+          <p className="sidebar-nav-label" aria-hidden="true">{t(group.key)}</p>
+          {group.items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === ROUTES.dashboard}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? " active" : ""}`
+              }
+            >
+              <NavIcon name={item.icon} />
+              <span>{t(item.key)}</span>
+            </NavLink>
+          ))}
+        </div>
       ))}
     </nav>
   );

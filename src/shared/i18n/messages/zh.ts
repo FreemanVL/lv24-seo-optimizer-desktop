@@ -1,6 +1,10 @@
 import type { Messages } from "./en";
 
 export const zh: Messages = {
+  "nav.group.workspace": "\u5de5\u4f5c\u533a",
+  "nav.group.analysis": "\u5206\u6790",
+  "nav.group.operations": "\u64cd\u4f5c",
+  "nav.group.preferences": "\u8bbe\u7f6e",
   "indexingAuto.title": "索引自动化",
   "indexingAuto.subtitle": "配额感知的索引队列、运行记录和主机计划任务（只读）。",
   "indexingAuto.cadence": "每天 {time}（主机计划任务）",
