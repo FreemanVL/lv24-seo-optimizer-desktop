@@ -1,6 +1,6 @@
 # Architecture
 
-Status: canonical system design for **LV24 SEO Optimizer Desktop `0.10.0` source candidate**. The engine pin and `MIN_ENGINE_VERSION` are `0.18.0`. The published 0.9.9 bundles 0.15.3. The product front door is
+Status: canonical system design for **LV24 SEO Optimizer Desktop `0.10.0` (published 2026-12-16)**. The engine pin and `MIN_ENGINE_VERSION` are `0.18.0`. The previous 0.9.9 bundles 0.15.3. The product front door is
 [`../README.md`](../README.md), the agent contract is [`../AGENTS.md`](../AGENTS.md), and the
 command-by-command implementation contract is
 [`architecture-details.md`](architecture-details.md). Diagram sources are in
@@ -274,7 +274,7 @@ The desktop never uploads provider data. The only automatic network request is t
 ## 13. Related repos and decisions
 
 - Engine: <https://github.com/LevapVeeskela/lv24-seo-optimizer> — provider adapters, crawl rules,
-  reports, write gate, SQLite schema. Desktop `0.9.9` pins engine `0.15.3`.
+  reports, write gate, SQLite schema. Desktop `0.10.0` pins engine `0.18.0`; Desktop `0.9.9` pinned engine `0.15.3`.
 - Public docs portal: <https://seo.lv24.by/> — install, engine/desktop architecture and release
   pages in en/ru/zh.
 - Contracts: [`../contracts/README.md`](../contracts/README.md) — generated schema and CLI fixtures.
@@ -283,4 +283,4 @@ The desktop never uploads provider data. The only automatic network request is t
 - Brain project: `lv24-seo-optimizer-desktop` — durable decisions, attempts and handoffs.
 
 
-Source candidate recovery contract: engine 0.18.0 (schema 17). The released Desktop 0.9.9 still bundles engine 0.15.3. See docs/releases/0.10.0.md for qualification and limitations.
+Current recovery contract: Desktop 0.10.0 bundles engine 0.18.0 (schema 17). The previous Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.10.0.md for released features and limitations.

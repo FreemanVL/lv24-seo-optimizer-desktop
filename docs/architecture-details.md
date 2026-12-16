@@ -4,10 +4,10 @@ Companion to [`ARCHITECTURE.md`](ARCHITECTURE.md): this file keeps the full comm
 implementation contract, including the allow-lists and per-command argument rules. The canonical
 summary, diagrams and invariants are in `ARCHITECTURE.md`.
 
-Status: **implementation contract for the `0.10.0` source candidate; `0.9.9` remains published.** The Rust command bridge and product screens are implemented in this
+Status: **implementation contract for the published `0.10.0` release (`2026-12-16`); `0.9.9` is the previous published line.** The Rust command bridge and product screens are implemented in this
 repository.
 Where this document describes a control, it is the requirement that implementation must satisfy. The
-pinned engine is `lv24-seo 0.18.0`. The previous `0.9.9` bundles the engine that keeps TLS facts on ordinary
+pinned engine is `lv24-seo 0.18.0`. The previous `0.9.9` bundled the engine that keeps TLS facts on ordinary
 responses, counts CJK ideographs as words, restyles the weekly report email, and keeps the
 security-headers, tls-certificate, schema-required and a11y-basics crawl rules and the `0.9.4` hidden
 WScript launcher for Windows scheduled jobs, the `0.9.3` Connect-card OAuth readiness (eight engine
@@ -513,7 +513,7 @@ the draft is created.
 See [`docs/release.md`](release.md) and [`docs/security.md`](security.md).
 
 
-Source candidate recovery contract: engine 0.18.0 (schema 17). The released Desktop 0.9.9 still bundles engine 0.15.3. See docs/releases/0.10.0.md for qualification and limitations.
+Current recovery contract: Desktop 0.10.0 bundles engine 0.18.0 (schema 17). The previous Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.10.0.md for released features and limitations.
 
 ## Engine interface declarations
 

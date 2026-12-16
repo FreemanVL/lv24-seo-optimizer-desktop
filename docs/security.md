@@ -1,6 +1,6 @@
 # Security model
 
-Status: **security contract for `0.9.9` (current release, 2026-11-20; `0.8.0` is the previous
+Status: **security contract for `0.10.0` (current release, 2026-12-16; `0.9.9` is the previous
 published line).** The Rust bridge and screens are implemented in this repository. This page states the
 controls the implementation must enforce and the residual risks accepted for the pre-1.0 line; where a
 control is future work, the text says so.
@@ -17,10 +17,7 @@ the read-only Indexing automation card is implemented in `0.9.2` and requires en
 Connect card shows engine `0.14.0` OAuth readiness in `0.9.3` and never renders a token. `0.9.4`
 bundles engine `0.14.1`, which registers Windows scheduled jobs through a hidden `.vbs` launcher
 (`wscript.exe //B //Nologo`), so no console window appears; the launcher contains no secret.
-`0.9.9` bundles engine `0.15.3`, whose crawl fixes keep the security-header, TLS, Schema.org and
-accessibility rules read-only (TLS facts are read before the body is consumed; CJK ideographs count as
-words). The weekly report-email restyle is presentation-only. No crawl rule writes provider or local
-state.
+`0.10.0` bundles engine `0.18.0` (SQLite schema 17) and keeps the existing gated write paths, read-only diagnostics and local evidence views. `0.9.9` bundled engine `0.15.3`, whose crawl fixes keep the security-header, TLS, Schema.org and accessibility rules read-only (TLS facts are read before the body is consumed; CJK ideographs count as words). The weekly report-email restyle is presentation-only. No crawl rule writes provider or local state.
 `0.7.0` added the gated `sitemap_submit` and `indexnow_submit` commands (engine `0.9.0`), one
 external-URL allow-list for `open_bing_sitescan`, and a per-session in-memory write secret.
 `0.6.0` added exact-process cancellation for the six long local jobs (`run_cancel`) and made
