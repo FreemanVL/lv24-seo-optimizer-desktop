@@ -1926,3 +1926,17 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .provider-block-head .checkbox {
   font-weight: 600;
 }
+
+/* UX foundation: keep navigation reachable in short desktop windows and at high DPI. */
+@media (min-width: 901px) {
+  .app-sidebar { min-height: 0; gap: var(--space-3); }
+  .sidebar-nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+  .sidebar-brand, .sidebar-footer { flex-shrink: 0; }
+  .sidebar-link { flex-shrink: 0; }
+}
+.sidebar-link span { min-width: 0; overflow-wrap: anywhere; }
+.sidebar-link:focus-visible { outline-offset: -2px; }
+@media (max-width: 900px) {
+  .sidebar-nav { min-width: 0; }
+  .sidebar-link { max-width: 100%; }
+}
