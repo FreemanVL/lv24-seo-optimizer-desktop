@@ -17,6 +17,7 @@ import { taskStateLabelKey } from "@/entities/tasks/ui/labels";
 import { AddTaskForm } from "@/features/tasks/ui/AddTaskForm";
 import { useI18n } from "@/shared/i18n";
 import { appErrorText } from "@/shared/lib/errors";
+import { formatNumber } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
@@ -37,7 +38,7 @@ type StateFilter = TaskState | "all";
  * allow-listed commands and renders what came back.
  */
 export const TasksPage = observer(function TasksPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { engine, properties } = useRootStore();
   const { notify } = useFeedback();
   const [store] = useState(() => new TasksStore());
@@ -135,9 +136,10 @@ export const TasksPage = observer(function TasksPage() {
     : null;
 
   return (
-    <section className="page">
-      <header className="page-header">
+    <section className="page tasks-page" data-testid="tasks-page-root">
+      <header className="page-header tasks-header">
         <div>
+          <p className="eyebrow">{t("tasks.eyebrow")}</p>
           <h1>{t("tasks.title")}</h1>
           <p className="muted">{t("tasks.subtitle")}</p>
         </div>
@@ -215,18 +217,71 @@ export const TasksPage = observer(function TasksPage() {
         </Notice>
       ) : null}
 
-      {configPath && !engine.offline ? (
-        <Card>
-          <AddTaskForm
-            disabled={blocked || store.saving}
-            defaultProperty={defaultProperty}
-            onSubmit={addTask}
-          />
+      {store.meta ? (
+        <Card className="tasks-overview-card" data-testid="tasks-overview">
+          <div className="tasks-overview-head">
+            <div>
+              <h2>{t("tasks.overview.title")}</h2>
+              <p className="muted small">{t("tasks.overview.hint")}</p>
+            </div>
+            {store.meta.truncated ? (
+              <Badge tone="warning">
+                {t("tasks.truncated", {
+                  count: store.tasks.length,
+                  total: store.meta.total,
+                })}
+              </Badge>
+            ) : null}
+          </div>
+          <div className="tasks-kpi-grid">
+            <div className="tasks-kpi">
+              <span className="tasks-kpi-label">
+                {t("tasks.overview.matching")}
+              </span>
+              <strong className="tasks-kpi-value">
+                {formatNumber(store.meta.total, locale)}
+              </strong>
+            </div>
+            <div className="tasks-kpi">
+              <span className="tasks-kpi-label">
+                {t("tasks.overview.loaded")}
+              </span>
+              <strong className="tasks-kpi-value">
+                {formatNumber(store.tasks.length, locale)}
+              </strong>
+            </div>
+            <div className="tasks-kpi">
+              <span className="tasks-kpi-label">
+                {t("tasks.overview.dataAge")}
+              </span>
+              <strong className="tasks-kpi-value">
+                {store.meta.dataAgeDays === null
+                  ? t("common.notAvailable")
+                  : t("tasks.overview.days", {
+                      days: formatNumber(store.meta.dataAgeDays, locale),
+                    })}
+              </strong>
+            </div>
+            <div className="tasks-kpi">
+              <span className="tasks-kpi-label">
+                {t("tasks.overview.limit")}
+              </span>
+              <strong className="tasks-kpi-value">
+                {t("tasks.filters.limitOption", { count: store.meta.limit })}
+              </strong>
+            </div>
+          </div>
         </Card>
       ) : null}
 
-      <Card>
-        <div className="toolbar">
+      <Card className="tasks-filters-card" data-testid="tasks-filters-card">
+        <div className="tasks-panel-head">
+          <div>
+            <h2>{t("tasks.queue.title")}</h2>
+            <p className="muted small">{t("tasks.queue.hint")}</p>
+          </div>
+        </div>
+        <div className="toolbar tasks-filter-bar">
           <Field
             id="tasks-filter-property"
             label={t("tasks.filters.property")}
@@ -292,18 +347,10 @@ export const TasksPage = observer(function TasksPage() {
         </div>
 
         {store.meta ? (
-          <div className="form-actions">
+          <div className="form-actions tasks-meta">
             <span className="muted small">
               {t("tasks.count", { count: store.meta.total })}
             </span>
-            {store.meta.truncated ? (
-              <Badge tone="warning">
-                {t("tasks.truncated", {
-                  count: store.tasks.length,
-                  total: store.meta.total,
-                })}
-              </Badge>
-            ) : null}
             {store.meta.dataAgeDays !== null ? (
               <span className="muted small">
                 {t("tasks.dataAge", { days: store.meta.dataAgeDays })}
@@ -321,7 +368,7 @@ export const TasksPage = observer(function TasksPage() {
       {!store.loading &&
       store.state === "ready" &&
       store.tasks.length === 0 ? (
-        <Card>
+        <Card data-testid="tasks-empty-state">
           <EmptyState
             title={
               hasFilters
@@ -345,7 +392,7 @@ export const TasksPage = observer(function TasksPage() {
       ) : null}
 
       {store.tasks.length > 0 ? (
-        <div className="tasks-list">
+        <div className="tasks-list" data-testid="tasks-list">
           {store.tasks.map((task) => (
             <TaskCard
               key={task.id}
@@ -356,6 +403,16 @@ export const TasksPage = observer(function TasksPage() {
             />
           ))}
         </div>
+      ) : null}
+
+      {configPath && !engine.offline ? (
+        <Card className="tasks-add-card" data-testid="tasks-add-card">
+          <AddTaskForm
+            disabled={blocked || store.saving}
+            defaultProperty={defaultProperty}
+            onSubmit={addTask}
+          />
+        </Card>
       ) : null}
 
       {store.limitations.length ? (

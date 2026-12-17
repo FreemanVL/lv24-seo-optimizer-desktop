@@ -30,42 +30,66 @@ export function TaskCard({
   const busy = updating || disabled;
 
   return (
-    <Card className="task-card">
+    <Card
+      className={`task-card task-card--${task.state}`}
+      data-testid={`task-card-${task.id}`}
+    >
       <div className="task-card-header">
-        <div>
-          <p className="eyebrow">#{task.id}</p>
-          <h3 className="task-url">
-            <code>{displayUrl(task.url)}</code>
-          </h3>
-          <div className="badge-row">
+        <div className="task-card-main">
+          <div className="task-card-kicker">
+            <span className="task-id">#{task.id}</span>
             <Badge tone="info">{task.kind}</Badge>
             <Badge tone={taskStateTone(task.state)}>
               {t(taskStateLabelKey(task.state))}
             </Badge>
           </div>
+          <h3 className="task-url">
+            <code>{displayUrl(task.url)}</code>
+          </h3>
+          <div className="report-facts task-card-meta">
+            <span>
+              {t("tasks.property")}: <code>{task.propertyId}</code>
+            </span>
+            <span>
+              {t("tasks.rule")}: <code>{task.ruleId}</code>
+            </span>
+            {task.updatedAt ? (
+              <span>
+                {t("tasks.updatedAt", {
+                  value: formatDateTime(task.updatedAt, locale),
+                })}
+              </span>
+            ) : null}
+            {task.createdAt ? (
+              <span>
+                {t("tasks.createdAt", {
+                  value: formatDateTime(task.createdAt, locale),
+                })}
+              </span>
+            ) : null}
+          </div>
         </div>
-      </div>
 
-      <div className="report-facts">
-        <span>
-          {t("tasks.property")}: <code>{task.propertyId}</code>
-        </span>
-        <span>
-          {t("tasks.rule")}: <code>{task.ruleId}</code>
-        </span>
-        {task.updatedAt ? (
-          <span>
-            {t("tasks.updatedAt", {
-              value: formatDateTime(task.updatedAt, locale),
-            })}
-          </span>
-        ) : null}
-        {task.createdAt ? (
-          <span>
-            {t("tasks.createdAt", {
-              value: formatDateTime(task.createdAt, locale),
-            })}
-          </span>
+        {transitions.length ? (
+          <div
+            className="task-actions"
+            role="group"
+            aria-label={t("tasks.transitions")}
+          >
+            {transitions.map((state) => (
+              <Button
+                key={state}
+                variant="secondary"
+                disabled={busy}
+                onClick={() => onUpdate(state)}
+                aria-label={t("tasks.moveTo", {
+                  state: t(taskStateLabelKey(state)),
+                })}
+              >
+                {t(taskStateLabelKey(state))}
+              </Button>
+            ))}
+          </div>
         ) : null}
       </div>
 
@@ -79,28 +103,6 @@ export function TaskCard({
       ) : (
         <p className="muted small">{t("tasks.noEvidence")}</p>
       )}
-
-      {transitions.length ? (
-        <div
-          className="task-actions"
-          role="group"
-          aria-label={t("tasks.transitions")}
-        >
-          {transitions.map((state) => (
-            <Button
-              key={state}
-              variant="secondary"
-              disabled={busy}
-              onClick={() => onUpdate(state)}
-              aria-label={t("tasks.moveTo", {
-                state: t(taskStateLabelKey(state)),
-              })}
-            >
-              {t(taskStateLabelKey(state))}
-            </Button>
-          ))}
-        </div>
-      ) : null}
     </Card>
   );
 }

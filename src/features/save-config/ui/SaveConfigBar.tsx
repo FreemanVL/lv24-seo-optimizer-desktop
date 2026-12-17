@@ -46,7 +46,7 @@ export function SaveConfigBar({
   const { t } = useI18n();
   return (
     <div
-      className="form-actions"
+      className="form-actions settings-save-bar"
       role="group"
       aria-label={t("settings.bar.label")}
       data-sticky="true"

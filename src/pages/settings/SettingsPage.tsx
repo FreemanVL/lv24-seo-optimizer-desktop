@@ -48,6 +48,7 @@ import {
   sectionHasChanges,
 } from "./lib/sections";
 import { SettingsSectionNav } from "./ui/SettingsSectionNav";
+import "./settings.css";
 
 const INIT_COMMAND = "lv24-seo init --property https://example.com --data-dir ./data";
 
@@ -450,8 +451,9 @@ export const SettingsPage = observer(function SettingsPage() {
   };
 
   const header = (
-    <header className="page-header">
+    <header className="page-header settings-header">
       <div>
+        <p className="eyebrow">{t("settings.eyebrow")}</p>
         <h1>{t("settings.title")}</h1>
         <p className="muted">{t("settings.subtitle")}</p>
       </div>
@@ -488,7 +490,7 @@ export const SettingsPage = observer(function SettingsPage() {
 
   if (!configPath && engine.loading) {
     return (
-      <section className="page">
+      <section className="page settings-page" data-testid="settings-page-root">
         {header}
         <Loading label={t("settings.loading")} />
         {discardDialog}
@@ -498,7 +500,7 @@ export const SettingsPage = observer(function SettingsPage() {
 
   if (!configPath) {
     return (
-      <section className="page">
+      <section className="page settings-page" data-testid="settings-page-root">
         {header}
         <Card>
           <EmptyState
@@ -521,7 +523,7 @@ export const SettingsPage = observer(function SettingsPage() {
   }
 
   return (
-    <section className="page">
+    <section className="page settings-page" data-testid="settings-page-root">
       {header}
 
       {engine.offline ? (
@@ -621,11 +623,11 @@ export const SettingsPage = observer(function SettingsPage() {
 
       {draft ? (
         <>
-          <Card className="settings-nav-card">
+          <Card className="settings-nav-card" data-testid="settings-overview">
             <div className="card-header">
               <div>
-                <h2>{t("settings.nav.title")}</h2>
-                <p className="muted small">{t("settings.nav.hint")}</p>
+                <h2>{t("settings.overview.title")}</h2>
+                <p className="muted small">{t("settings.overview.hint")}</p>
               </div>
               <label className="checkbox">
                 <input
@@ -635,6 +637,26 @@ export const SettingsPage = observer(function SettingsPage() {
                 />
                 <span>{t("settings.filter.onlyChanged")}</span>
               </label>
+            </div>
+            <div className="settings-overview-facts">
+              <div className="settings-fact settings-fact-file">
+                <span className="muted small">{t("settings.overview.file")}</span>
+                <code>{configPath}</code>
+              </div>
+              <div className="settings-fact">
+                <span className="muted small">{t("settings.overview.draft")}</span>
+                <div>
+                  <Badge tone={config.dirty ? "warning" : "success"}>
+                    {config.dirty
+                      ? t("settings.bar.dirty")
+                      : t("settings.bar.clean")}
+                  </Badge>
+                </div>
+              </div>
+              <div className="settings-fact">
+                <span className="muted small">{t("settings.overview.changed")}</span>
+                <strong>{changedFieldCount}</strong>
+              </div>
             </div>
             {changedFieldCount > 0 ? (
               <p className="muted small" aria-live="polite">
@@ -674,7 +696,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-project") ? (
-          <Card id="settings-section-project" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-project" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <div className="card-header">
               <div>
                 <h2>{t("settings.sections.project")}</h2>
@@ -756,7 +778,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-providers") ? (
-          <Card id="settings-section-providers" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-providers" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <div className="card-header">
               <div>
                 <h2>{t("settings.sections.providers")}</h2>
@@ -950,7 +972,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-report") ? (
-          <Card id="settings-section-report" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-report" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <h2>{t("settings.sections.report")}</h2>
             <div className="form-grid">
               {show("report.locale") ? (
@@ -1060,7 +1082,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-email") ? (
-          <Card id="settings-section-email" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-email" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <h2>{t("settings.sections.email")}</h2>
             {show("report.email.enabled") ? (
               <label className="checkbox">
@@ -1179,7 +1201,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-telegram") ? (
-          <Card id="settings-section-telegram" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-telegram" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <h2>{t("settings.sections.telegram")}</h2>
             {show("report.telegram.enabled") ? (
               <label className="checkbox">
@@ -1222,7 +1244,7 @@ export const SettingsPage = observer(function SettingsPage() {
           ) : null}
 
           {sectionVisible("settings-section-crawl") ? (
-          <Card id="settings-section-crawl" tabIndex={-1} style={sectionStyle}>
+          <Card id="settings-section-crawl" className="settings-section-card" tabIndex={-1} style={sectionStyle}>
             <h2>{t("settings.sections.crawl")}</h2>
             <div className="form-grid">
               {show("crawl.max_urls") ? (

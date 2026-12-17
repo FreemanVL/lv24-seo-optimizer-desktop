@@ -120,7 +120,11 @@ export function AddTaskForm({
     fieldErrorText(error, t);
 
   return (
-    <form className="task-add-form" onSubmit={(event) => void submit(event)}>
+    <form
+      className="task-add-form"
+      data-testid="add-task-form"
+      onSubmit={(event) => void submit(event)}
+    >
       <div className="card-header">
         <div>
           <h2>{t("tasks.add.title")}</h2>
