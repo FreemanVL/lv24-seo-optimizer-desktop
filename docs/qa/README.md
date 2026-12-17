@@ -101,9 +101,16 @@ desktop dark profile.
    overflow, and the last nav item still opens Configuration.
 5. `skip-link-focus` — first Tab focuses the skip link; Enter focuses
    `#main-content` without breaking the hash route.
-6. `system-theme-live-switch` — emulating light mode swaps `color-scheme`,
+6. `system-theme-live-switch` - emulating light mode swaps `color-scheme`,
    `--canvas` and body background live without reload.
-7. `external-network-canary` — a non-local fetch is aborted and recorded.
+7. `command-palette-keyboard-and-filter` - the trigger and `Ctrl+K` open the
+   dialog with focus on search, Escape closes it, filtering selects the matching
+   route, ArrowUp/ArrowDown move the active option, Enter navigates, and a
+   no-match query stays open until Escape without navigating.
+8. `manual-theme-selector-persistence` - selecting Light/Dark overrides the
+   system preference live, survives reload through `localStorage`, System
+   removes `data-theme`, and live system color-scheme changes resume.
+9. `external-network-canary` - a non-local fetch is aborted and recorded.
 
 ## Running
 

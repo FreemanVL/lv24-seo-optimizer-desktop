@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T00:10:17.547Z",
+  "generatedAt": "2026-12-17T02:23:08.475Z",
   "harness": "scripts/qa/audit-ui.mjs",
   "environment": {
     "node": "v24.22.1",
@@ -148,6 +148,8 @@
       "high-zoom-navigation",
       "skip-link-focus",
       "system-theme-live-switch",
+      "command-palette-keyboard-and-filter",
+      "manual-theme-selector-persistence",
       "external-network-canary"
     ]
   },
@@ -158,8 +160,8 @@
     "mediaTotal": 84,
     "mediaPassed": 84,
     "mediaFailed": 0,
-    "scenariosTotal": 7,
-    "scenariosPassed": 7,
+    "scenariosTotal": 9,
+    "scenariosPassed": 9,
     "scenariosFailed": 0,
     "findingsTotal": 0,
     "findingsByCode": {}
@@ -329,21 +331,21 @@
             "href": "#/portfolio",
             "label": "Portfolio",
             "hash": "#/portfolio",
-            "heading": "Discard unsaved changes?",
+            "heading": "Portfolio",
             "activeCount": 1
           },
           {
             "href": "#/crawl",
             "label": "Crawl",
             "hash": "#/crawl",
-            "heading": "Site crawl",
+            "heading": "Discard unsaved changes?",
             "activeCount": 1
           },
           {
             "href": "#/recommendations",
             "label": "Recommendations",
             "hash": "#/recommendations",
-            "heading": "Discard unsaved changes?",
+            "heading": "Recommendations",
             "activeCount": 1
           },
           {
@@ -385,14 +387,14 @@
             "href": "#/settings",
             "label": "Settings",
             "hash": "#/settings",
-            "heading": "Discard unsaved changes?",
+            "heading": "Settings",
             "activeCount": 1
           },
           {
             "href": "#/config",
             "label": "Configuration",
             "hash": "#/config",
-            "heading": "Configuration",
+            "heading": "Discard unsaved changes?",
             "activeCount": 1
           }
         ]
@@ -424,7 +426,7 @@
           "overflowY": "visible",
           "rootOverflow": false
         },
-        "destination": "Discard unsaved changes?"
+        "destination": "Configuration"
       }
     },
     {
@@ -456,6 +458,143 @@
           "colorScheme": "light",
           "canvas": "#f7f7f9",
           "bodyBackground": "rgb(247, 247, 249)"
+        }
+      }
+    },
+    {
+      "name": "command-palette-keyboard-and-filter",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "opened": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 11,
+          "labels": [
+            "Dashboard",
+            "Portfolio",
+            "Crawl",
+            "Recommendations",
+            "Reports",
+            "Tasks",
+            "Logs",
+            "Diagnostics",
+            "Integrations",
+            "Settings",
+            "Configuration"
+          ],
+          "activeLabel": "Dashboard",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/"
+        },
+        "filtered": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 1,
+          "labels": [
+            "Reports"
+          ],
+          "activeLabel": "Reports",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/"
+        },
+        "navigated": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 11,
+          "labels": [
+            "Dashboard",
+            "Portfolio",
+            "Crawl",
+            "Recommendations",
+            "Reports",
+            "Tasks",
+            "Logs",
+            "Diagnostics",
+            "Integrations",
+            "Settings",
+            "Configuration"
+          ],
+          "activeLabel": "Portfolio",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/reports"
+        },
+        "empty": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 0,
+          "labels": [],
+          "activeLabel": null,
+          "activeDescendantMatches": false,
+          "emptyVisible": true,
+          "hash": "#/portfolio"
+        },
+        "finalHash": "#/portfolio"
+      }
+    },
+    {
+      "name": "manual-theme-selector-persistence",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "initial": {
+          "dataTheme": null,
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "system",
+          "value": "system"
+        },
+        "lightOverride": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "lightUnderSystemDark": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "persisted": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "darkOverride": {
+          "dataTheme": "dark",
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "dark",
+          "value": "dark"
+        },
+        "systemLight": {
+          "dataTheme": null,
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "system",
+          "value": "system"
+        },
+        "systemDark": {
+          "dataTheme": null,
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "system",
+          "value": "system"
         }
       }
     },
