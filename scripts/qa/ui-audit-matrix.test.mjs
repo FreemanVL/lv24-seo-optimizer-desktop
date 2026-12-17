@@ -91,7 +91,7 @@ describe("UI audit matrix", () => {
     expect(rootEnd).not.toBeNull();
     const darkBlock = GLOBAL_CSS.slice(0, rootEnd.index);
     const lightBlock =
-      /@media \(prefers-color-scheme: light\)\s*\{\s*:root\s*\{([^}]+)\}\s*\}/.exec(
+      /@media \(prefers-color-scheme: light\)\s*\{\s*:root:not\(\[data-theme="dark"\]\)\s*\{([^}]+)\}\s*\}/.exec(
         GLOBAL_CSS,
       );
     expect(lightBlock).not.toBeNull();
