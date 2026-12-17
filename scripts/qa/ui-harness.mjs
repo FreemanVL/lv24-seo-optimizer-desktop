@@ -1199,6 +1199,347 @@ export async function runE2eScenarios({ browser, baseUrl }) {
   );
 
   await scenario(
+    "command-palette-keyboard-and-filter",
+    { viewport: desktop },
+    async ({ page, addFinding }) => {
+      await page.goto(`${baseUrl}/?qa=e2e-command-palette#/`, {
+        waitUntil: "domcontentloaded",
+      });
+      await waitForRouteReady(page);
+      const dialog = page.locator('[data-testid="command-palette-dialog"]');
+      const input = page.locator('[data-testid="command-palette-input"]');
+      const trigger = page.locator('[data-testid="command-palette-trigger"]');
+      const readState = () =>
+        page.evaluate(() => {
+          const dialogElement = document.querySelector(
+            '[data-testid="command-palette-dialog"]',
+          );
+          const inputElement = document.querySelector(
+            '[data-testid="command-palette-input"]',
+          );
+          const options = [
+            ...document.querySelectorAll(
+              '[data-testid="command-palette-results"] [role="option"]',
+            ),
+          ];
+          const active = options.find(
+            (option) => option.getAttribute("aria-selected") === "true",
+          );
+          const activeDescendant =
+            inputElement?.getAttribute("aria-activedescendant") || null;
+          return {
+            open: Boolean(
+              dialogElement && dialogElement.hasAttribute("open"),
+            ),
+            activeTestId:
+              document.activeElement?.getAttribute("data-testid") ||
+              document.activeElement?.tagName ||
+              "",
+            optionCount: options.length,
+            labels: options.map(
+              (option) =>
+                option
+                  .querySelector(".command-option-label")
+                  ?.textContent?.trim() || "",
+            ),
+            activeLabel:
+              active
+                ?.querySelector(".command-option-label")
+                ?.textContent?.trim() || null,
+            activeDescendantMatches: Boolean(
+              active && activeDescendant === active.id,
+            ),
+            emptyVisible: Boolean(document.querySelector(".command-empty")),
+            hash: window.location.hash,
+          };
+        });
+
+      await trigger.click();
+      await dialog.waitFor({ state: "visible" });
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.getAttribute("data-testid") ===
+          "command-palette-input",
+      );
+      const opened = await readState();
+      if (!opened.open) {
+        addFinding("COMMAND_PALETTE_NOT_OPEN", "Trigger did not open the palette");
+      }
+      if (opened.activeTestId !== "command-palette-input") {
+        addFinding(
+          "COMMAND_PALETTE_FOCUS",
+          "Search input was not focused on open",
+          opened,
+        );
+      }
+      if (opened.optionCount !== EXPECTED_NAV_LINKS) {
+        addFinding(
+          "COMMAND_PALETTE_OPTION_COUNT",
+          `Expected ${EXPECTED_NAV_LINKS} navigation options, found ${opened.optionCount}`,
+          opened,
+        );
+      }
+
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector('[data-testid="command-palette-dialog"]')
+            ?.hasAttribute("open"),
+      );
+
+      await page.keyboard.press("Control+k");
+      await dialog.waitFor({ state: "visible" });
+      await input.fill("reports");
+      await page.waitForFunction(
+        () =>
+          document.querySelectorAll(
+            '[data-testid="command-palette-results"] [role="option"]',
+          ).length === 1,
+      );
+      const filtered = await readState();
+      if (
+        filtered.labels[0] !== "Reports" ||
+        filtered.activeLabel !== "Reports" ||
+        !filtered.activeDescendantMatches
+      ) {
+        addFinding(
+          "COMMAND_PALETTE_FILTER",
+          "Filtering did not select the Reports option",
+          filtered,
+        );
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () =>
+          window.location.hash === "#/reports" &&
+          !document
+            .querySelector('[data-testid="command-palette-dialog"]')
+            ?.hasAttribute("open"),
+      );
+
+      await page.keyboard.press("Control+k");
+      await dialog.waitFor({ state: "visible" });
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.getAttribute("data-testid") ===
+          "command-palette-input",
+      );
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowUp");
+      const navigated = await readState();
+      if (
+        navigated.activeLabel !== "Portfolio" ||
+        !navigated.activeDescendantMatches
+      ) {
+        addFinding(
+          "COMMAND_PALETTE_ARROW_SELECTION",
+          "Arrow keys did not move the active option to Portfolio",
+          navigated,
+        );
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () =>
+          window.location.hash === "#/portfolio" &&
+          !document
+            .querySelector('[data-testid="command-palette-dialog"]')
+            ?.hasAttribute("open"),
+      );
+      await waitForRouteReady(page);
+
+      await page.keyboard.press("Control+k");
+      await dialog.waitFor({ state: "visible" });
+      await input.fill("zzzz-no-match");
+      await page.waitForFunction(() =>
+        Boolean(document.querySelector(".command-empty")),
+      );
+      const empty = await readState();
+      if (empty.optionCount !== 0 || !empty.emptyVisible) {
+        addFinding(
+          "COMMAND_PALETTE_EMPTY",
+          "No-match query did not render the empty state",
+          empty,
+        );
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(80);
+      const afterEnter = await readState();
+      if (!afterEnter.open || afterEnter.hash !== "#/portfolio") {
+        addFinding(
+          "COMMAND_PALETTE_EMPTY_ENTER",
+          "Enter on the empty state navigated away or closed the dialog",
+          afterEnter,
+        );
+      }
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector('[data-testid="command-palette-dialog"]')
+            ?.hasAttribute("open"),
+      );
+
+      return {
+        opened,
+        filtered,
+        navigated,
+        empty,
+        finalHash: (
+          await readState()
+        ).hash,
+      };
+    },
+  );
+
+  await scenario(
+    "manual-theme-selector-persistence",
+    { viewport: desktop, themeId: "dark" },
+    async ({ page, addFinding }) => {
+      await page.goto(`${baseUrl}/?qa=e2e-manual-theme#/`, {
+        waitUntil: "domcontentloaded",
+      });
+      await waitForRouteReady(page);
+      const picker = page.locator('[data-testid="theme-picker"]');
+      const read = () =>
+        page.evaluate(() => {
+          const root = document.documentElement;
+          const style = getComputedStyle(root);
+          const select = document.querySelector('[data-testid="theme-picker"]');
+          return {
+            dataTheme: root.getAttribute("data-theme"),
+            colorScheme: (style.colorScheme || "").trim(),
+            canvas: style.getPropertyValue("--canvas").trim().toLowerCase(),
+            bodyBackground: getComputedStyle(document.body).backgroundColor,
+            stored: window.localStorage.getItem("lv24.theme"),
+            value: select instanceof HTMLSelectElement ? select.value : null,
+          };
+        });
+      const verify = (state, label, appliedThemeId, expectedStored) => {
+        const theme = AUDIT_THEMES.find((item) => item.id === appliedThemeId);
+        if (!theme) {
+          throw new Error(`Unknown applied theme: ${appliedThemeId}`);
+        }
+        const expectedDataTheme =
+          expectedStored === "system" ? null : expectedStored;
+        if (state.dataTheme !== expectedDataTheme) {
+          addFinding(
+            "THEME_DATA_ATTRIBUTE",
+            `${label}: data-theme is ${JSON.stringify(state.dataTheme)}`,
+            { state, expected: expectedDataTheme },
+          );
+        }
+        if (state.colorScheme !== theme.colorScheme) {
+          addFinding(
+            "THEME_COLOR_SCHEME",
+            `${label}: color-scheme is "${state.colorScheme}"`,
+            { state, expected: theme.colorScheme },
+          );
+        }
+        if (state.canvas !== theme.canvas) {
+          addFinding(
+            "THEME_CANVAS_TOKEN",
+            `${label}: --canvas is "${state.canvas}"`,
+            { state, expected: theme.canvas },
+          );
+        }
+        const expectedBackground = hexToRgbString(theme.canvas);
+        if (state.bodyBackground !== expectedBackground) {
+          addFinding(
+            "THEME_BODY_BACKGROUND",
+            `${label}: body background is "${state.bodyBackground}"`,
+            { state, expected: expectedBackground },
+          );
+        }
+        if (state.stored !== expectedStored) {
+          addFinding(
+            "THEME_PERSISTENCE",
+            `${label}: localStorage theme is ${JSON.stringify(state.stored)}`,
+            { state, expected: expectedStored },
+          );
+        }
+        if (state.value !== expectedStored) {
+          addFinding(
+            "THEME_SELECT_VALUE",
+            `${label}: theme selector value is ${JSON.stringify(state.value)}`,
+            { state, expected: expectedStored },
+          );
+        }
+      };
+
+      const initial = await read();
+      verify(initial, "initial system dark", "dark", "system");
+
+      await picker.selectOption("light");
+      await page.waitForFunction(
+        () =>
+          document.documentElement.dataset.theme === "light" &&
+          getComputedStyle(document.documentElement).colorScheme.trim() ===
+            "light",
+      );
+      const lightOverride = await read();
+      verify(lightOverride, "manual light", "light", "light");
+
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.waitForTimeout(80);
+      const lightUnderSystemDark = await read();
+      verify(
+        lightUnderSystemDark,
+        "manual light under system dark",
+        "light",
+        "light",
+      );
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await waitForRouteReady(page);
+      const persisted = await read();
+      verify(persisted, "manual light after reload", "light", "light");
+
+      await page.emulateMedia({ colorScheme: "light" });
+      await picker.selectOption("dark");
+      await page.waitForFunction(
+        () =>
+          document.documentElement.dataset.theme === "dark" &&
+          getComputedStyle(document.documentElement).colorScheme.trim() ===
+            "dark",
+      );
+      const darkOverride = await read();
+      verify(darkOverride, "manual dark under system light", "dark", "dark");
+
+      await picker.selectOption("system");
+      await page.waitForFunction(
+        () =>
+          document.documentElement.getAttribute("data-theme") === null &&
+          getComputedStyle(document.documentElement).colorScheme.trim() ===
+            "light",
+      );
+      const systemLight = await read();
+      verify(systemLight, "system light", "light", "system");
+
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.waitForFunction(
+        () =>
+          getComputedStyle(document.documentElement).colorScheme.trim() ===
+            "dark" &&
+          document.documentElement.getAttribute("data-theme") === null,
+      );
+      const systemDark = await read();
+      verify(systemDark, "system dark live switch", "dark", "system");
+
+      return {
+        initial,
+        lightOverride,
+        lightUnderSystemDark,
+        persisted,
+        darkOverride,
+        systemLight,
+        systemDark,
+      };
+    },
+  );
+
+  await scenario(
     "external-network-canary",
     {
       viewport: desktop,
