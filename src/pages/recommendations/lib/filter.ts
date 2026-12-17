@@ -1,13 +1,74 @@
-import type {
-  Recommendation,
-  RecommendationSeverity,
-  RecommendationTextField,
+import {
+  RECOMMENDATION_CATEGORIES,
+  RECOMMENDATION_SEVERITIES,
+  type Recommendation,
+  type RecommendationCategory,
+  type RecommendationSeverity,
+  type RecommendationTextField,
 } from "@/entities/recommendation/model/types";
 
 export type RecommendationSort =
   | "report"
   | "severity-desc"
-  | "severity-asc";
+  | "severity-asc"
+  | "impact-desc";
+
+export interface RecommendationFilterState {
+  source: string;
+  severity: string;
+  category: string;
+  query: string;
+  sort: RecommendationSort;
+}
+
+export interface RecommendationFacets {
+  severities: { value: RecommendationSeverity; count: number }[];
+  categories: { value: RecommendationCategory; count: number }[];
+}
+
+export function recommendationFacets(
+  items: readonly Recommendation[],
+): RecommendationFacets {
+  const severityCounts = new Map<RecommendationSeverity, number>();
+  const categoryCounts = new Map<RecommendationCategory, number>();
+  for (const item of items) {
+    severityCounts.set(
+      item.severity,
+      (severityCounts.get(item.severity) ?? 0) + 1,
+    );
+    categoryCounts.set(
+      item.category,
+      (categoryCounts.get(item.category) ?? 0) + 1,
+    );
+  }
+  return {
+    severities: RECOMMENDATION_SEVERITIES.filter((value) =>
+      severityCounts.has(value),
+    ).map((value) => ({ value, count: severityCounts.get(value) ?? 0 })),
+    categories: RECOMMENDATION_CATEGORIES.filter((value) =>
+      categoryCounts.has(value),
+    ).map((value) => ({ value, count: categoryCounts.get(value) ?? 0 })),
+  };
+}
+
+/**
+ * Filter and sort one immutable recommendation list. `searchText` returns the
+ * already localised searchable haystack for each item.
+ */
+export function filterRecommendations(
+  items: readonly Recommendation[],
+  filters: RecommendationFilterState,
+  searchText: (item: Recommendation) => string,
+): Recommendation[] {
+  const matched = items.filter(
+    (item) =>
+      (filters.source === "all" || item.source === filters.source) &&
+      (filters.severity === "all" || item.severity === filters.severity) &&
+      (filters.category === "all" || item.category === filters.category) &&
+      matchesSearch(searchText(item), filters.query),
+  );
+  return sortRecommendations(matched, filters.sort);
+}
 
 const SEVERITY_RANK: Record<RecommendationSeverity, number> = {
   critical: 0,
@@ -72,6 +133,25 @@ export function sortRecommendations(
 ): Recommendation[] {
   if (sort === "report") {
     return [...items];
+  }
+  if (sort === "impact-desc") {
+    return items
+      .map((item, index) => ({ item, index }))
+      .sort((left, right) => {
+        const leftClicks = left.item.expected_clicks;
+        const rightClicks = right.item.expected_clicks;
+        if (leftClicks === undefined && rightClicks === undefined) {
+          return left.index - right.index;
+        }
+        if (leftClicks === undefined) {
+          return 1;
+        }
+        if (rightClicks === undefined) {
+          return -1;
+        }
+        return rightClicks - leftClicks || left.index - right.index;
+      })
+      .map((entry) => entry.item);
   }
   const direction = sort === "severity-desc" ? 1 : -1;
   return items
