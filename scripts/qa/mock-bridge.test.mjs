@@ -71,12 +71,12 @@ describe("browser Tauri mock bridge", () => {
       compatible: true,
     });
     expect(status.configPath).toMatch(/seo\.toml$/);
-    expect(status.desktop.version).toBe("0.10.1");
+    expect(status.desktop.version).toBe("0.11.0");
 
     const settings = await invoke("settings_get", {});
     expect(settings.settings.configPath).toBe(status.configPath);
 
-    expect(await invoke("plugin:app|version", {})).toBe("0.10.1");
+    expect(await invoke("plugin:app|version", {})).toBe("0.11.0");
     expect(await invoke("plugin:updater|check", {})).toBeNull();
     expect(
       await invoke("plugin:event|listen", {

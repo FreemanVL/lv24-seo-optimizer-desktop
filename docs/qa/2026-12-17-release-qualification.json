@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-17T15:03:15.514Z",
+  "harness": "scripts/qa/audit-ui.mjs",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "chromium": "159.0.8154.6"
+  },
+  "safety": {
+    "fixtures": "scripts/qa/mock-fixtures.mjs (synthetic demo.example only)",
+    "ipc": "browser Tauri mock; no shell, filesystem, provider or network calls",
+    "network": "Playwright route blocks every non-localhost request and WebSocket",
+    "rendering": "headless Chromium with --disable-gpu"
+  },
+  "scope": {
+    "routes": [
+      {
+        "id": "dashboard",
+        "path": "/",
+        "kind": "primary"
+      },
+      {
+        "id": "reports",
+        "path": "/reports",
+        "kind": "primary"
+      },
+      {
+        "id": "settings",
+        "path": "/settings",
+        "kind": "primary"
+      },
+      {
+        "id": "config",
+        "path": "/config",
+        "kind": "primary"
+      },
+      {
+        "id": "recommendations",
+        "path": "/recommendations",
+        "kind": "primary"
+      },
+      {
+        "id": "crawl",
+        "path": "/crawl",
+        "kind": "primary"
+      },
+      {
+        "id": "logs",
+        "path": "/logs",
+        "kind": "primary"
+      },
+      {
+        "id": "tasks",
+        "path": "/tasks",
+        "kind": "primary"
+      },
+      {
+        "id": "portfolio",
+        "path": "/portfolio",
+        "kind": "primary"
+      },
+      {
+        "id": "integrations",
+        "path": "/integrations",
+        "kind": "primary"
+      },
+      {
+        "id": "onboarding",
+        "path": "/onboarding",
+        "kind": "primary"
+      },
+      {
+        "id": "diagnostics",
+        "path": "/diagnostics",
+        "kind": "primary"
+      },
+      {
+        "id": "dashboard-alias",
+        "path": "/dashboard",
+        "kind": "alias"
+      },
+      {
+        "id": "not-found",
+        "path": "/__qa_unknown_route__",
+        "kind": "not-found"
+      }
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "viewports": [
+      {
+        "id": "desktop-1440x900-dpr1",
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      {
+        "id": "windows-150-1280x720-dpr1.5",
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1.5
+      },
+      {
+        "id": "retina-1280x800-dpr2",
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 2
+      },
+      {
+        "id": "tablet-768x1024-dpr2",
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 2
+      },
+      {
+        "id": "mobile-390x844-dpr3",
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      {
+        "id": "zoom-200-640x360-dpr2",
+        "width": 640,
+        "height": 360,
+        "deviceScaleFactor": 2,
+        "zoom": 200
+      }
+    ],
+    "locales": [
+      "en",
+      "ru",
+      "zh"
+    ],
+    "totalAudits": 504,
+    "mediaScenarios": [
+      "forced-colors",
+      "reduced-motion"
+    ],
+    "mediaAudits": 84,
+    "e2eScenarios": [
+      "locale-switch-and-persistence",
+      "navigation-primary-links",
+      "reports-confirm-and-build",
+      "high-zoom-navigation",
+      "skip-link-focus",
+      "system-theme-live-switch",
+      "command-palette-keyboard-and-filter",
+      "manual-theme-selector-persistence",
+      "external-network-canary"
+    ]
+  },
+  "summary": {
+    "auditsTotal": 504,
+    "auditsPassed": 504,
+    "auditsFailed": 0,
+    "mediaTotal": 84,
+    "mediaPassed": 84,
+    "mediaFailed": 0,
+    "scenariosTotal": 9,
+    "scenariosPassed": 9,
+    "scenariosFailed": 0,
+    "findingsTotal": 0,
+    "findingsByCode": {}
+  },
+  "commandCoverage": {
+    "mockedCommandsCalled": [
+      "auth_status",
+      "bing_issues",
+      "bing_quota",
+      "bing_sitemaps",
+      "config_read",
+      "indexing_history",
+      "indexing_status",
+      "indexing_write_attempts",
+      "plugin:app|version",
+      "plugin:updater|check",
+      "properties",
+      "report_diff",
+      "schedule_status",
+      "shell_status",
+      "stats",
+      "tasks_list"
+    ],
+    "unsupportedCommands": []
+  },
+  "routes": [
+    {
+      "id": "dashboard",
+      "path": "/",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "reports",
+      "path": "/reports",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "settings",
+      "path": "/settings",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "config",
+      "path": "/config",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "recommendations",
+      "path": "/recommendations",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "crawl",
+      "path": "/crawl",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "logs",
+      "path": "/logs",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "tasks",
+      "path": "/tasks",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "portfolio",
+      "path": "/portfolio",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "integrations",
+      "path": "/integrations",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "onboarding",
+      "path": "/onboarding",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "diagnostics",
+      "path": "/diagnostics",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "dashboard-alias",
+      "path": "/dashboard",
+      "failedAudits": 0,
+      "codes": {}
+    },
+    {
+      "id": "not-found",
+      "path": "/__qa_unknown_route__",
+      "failedAudits": 0,
+      "codes": {}
+    }
+  ],
+  "findings": [],
+  "media": {
+    "total": 84,
+    "passed": 84,
+    "failed": 0
+  },
+  "scenarios": [
+    {
+      "name": "locale-switch-and-persistence",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "snapshots": {
+          "ru": {
+            "lang": "ru",
+            "stored": "ru",
+            "cyrillic": true,
+            "cjk": false,
+            "pressed": "ru"
+          },
+          "zh": {
+            "lang": "zh",
+            "stored": "zh",
+            "cyrillic": false,
+            "cjk": true,
+            "pressed": "zh"
+          },
+          "en": {
+            "lang": "en",
+            "stored": "en",
+            "cyrillic": false,
+            "cjk": false,
+            "pressed": "en"
+          }
+        },
+        "persisted": {
+          "lang": "ru",
+          "stored": "ru"
+        }
+      }
+    },
+    {
+      "name": "navigation-primary-links",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "visited": [
+          {
+            "href": "#/",
+            "label": "Dashboard",
+            "hash": "#/",
+            "heading": "Dashboard",
+            "activeCount": 1
+          },
+          {
+            "href": "#/portfolio",
+            "label": "Portfolio",
+            "hash": "#/portfolio",
+            "heading": "Portfolio",
+            "activeCount": 1
+          },
+          {
+            "href": "#/crawl",
+            "label": "Crawl",
+            "hash": "#/crawl",
+            "heading": "Discard unsaved changes?",
+            "activeCount": 1
+          },
+          {
+            "href": "#/recommendations",
+            "label": "Recommendations",
+            "hash": "#/recommendations",
+            "heading": "Recommendations",
+            "activeCount": 1
+          },
+          {
+            "href": "#/reports",
+            "label": "Reports",
+            "hash": "#/reports",
+            "heading": "Reports",
+            "activeCount": 1
+          },
+          {
+            "href": "#/tasks",
+            "label": "Tasks",
+            "hash": "#/tasks",
+            "heading": "Tasks",
+            "activeCount": 1
+          },
+          {
+            "href": "#/logs",
+            "label": "Logs",
+            "hash": "#/logs",
+            "heading": "Crawl log analysis",
+            "activeCount": 1
+          },
+          {
+            "href": "#/diagnostics",
+            "label": "Diagnostics",
+            "hash": "#/diagnostics",
+            "heading": "Platform diagnostics",
+            "activeCount": 1
+          },
+          {
+            "href": "#/integrations",
+            "label": "Integrations",
+            "hash": "#/integrations",
+            "heading": "Integrations",
+            "activeCount": 1
+          },
+          {
+            "href": "#/settings",
+            "label": "Settings",
+            "hash": "#/settings",
+            "heading": "Settings",
+            "activeCount": 1
+          },
+          {
+            "href": "#/config",
+            "label": "Configuration",
+            "hash": "#/config",
+            "heading": "Configuration",
+            "activeCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "reports-confirm-and-build",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "callsAfterConfirm": 1,
+        "rendered": {
+          "hasHeadline": true,
+          "hasDigest": true,
+          "hasCwv": true,
+          "hasDiff": true
+        }
+      }
+    },
+    {
+      "name": "high-zoom-navigation",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "nav": {
+          "links": 11,
+          "scrollHeight": 237,
+          "clientHeight": 237,
+          "overflowY": "visible",
+          "rootOverflow": false
+        },
+        "destination": "Configuration"
+      }
+    },
+    {
+      "name": "skip-link-focus",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "focused": {
+          "className": "skip-link",
+          "text": "Skip to main content"
+        },
+        "after": {
+          "activeId": "main-content",
+          "hash": "#/"
+        }
+      }
+    },
+    {
+      "name": "system-theme-live-switch",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "dark": {
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)"
+        },
+        "light": {
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)"
+        }
+      }
+    },
+    {
+      "name": "command-palette-keyboard-and-filter",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "opened": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 11,
+          "labels": [
+            "Dashboard",
+            "Portfolio",
+            "Crawl",
+            "Recommendations",
+            "Reports",
+            "Tasks",
+            "Logs",
+            "Diagnostics",
+            "Integrations",
+            "Settings",
+            "Configuration"
+          ],
+          "activeLabel": "Dashboard",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/"
+        },
+        "filtered": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 1,
+          "labels": [
+            "Reports"
+          ],
+          "activeLabel": "Reports",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/"
+        },
+        "navigated": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 11,
+          "labels": [
+            "Dashboard",
+            "Portfolio",
+            "Crawl",
+            "Recommendations",
+            "Reports",
+            "Tasks",
+            "Logs",
+            "Diagnostics",
+            "Integrations",
+            "Settings",
+            "Configuration"
+          ],
+          "activeLabel": "Portfolio",
+          "activeDescendantMatches": true,
+          "emptyVisible": false,
+          "hash": "#/reports"
+        },
+        "empty": {
+          "open": true,
+          "activeTestId": "command-palette-input",
+          "optionCount": 0,
+          "labels": [],
+          "activeLabel": null,
+          "activeDescendantMatches": false,
+          "emptyVisible": true,
+          "hash": "#/portfolio"
+        },
+        "finalHash": "#/portfolio"
+      }
+    },
+    {
+      "name": "manual-theme-selector-persistence",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "initial": {
+          "dataTheme": null,
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "system",
+          "value": "system"
+        },
+        "lightOverride": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "lightUnderSystemDark": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "persisted": {
+          "dataTheme": "light",
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "light",
+          "value": "light"
+        },
+        "darkOverride": {
+          "dataTheme": "dark",
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "dark",
+          "value": "dark"
+        },
+        "systemLight": {
+          "dataTheme": null,
+          "colorScheme": "light",
+          "canvas": "#f7f7f9",
+          "bodyBackground": "rgb(247, 247, 249)",
+          "stored": "system",
+          "value": "system"
+        },
+        "systemDark": {
+          "dataTheme": null,
+          "colorScheme": "dark",
+          "canvas": "#15161a",
+          "bodyBackground": "rgb(21, 22, 26)",
+          "stored": "system",
+          "value": "system"
+        }
+      }
+    },
+    {
+      "name": "external-network-canary",
+      "passed": true,
+      "findings": [],
+      "details": {
+        "outcome": {
+          "blocked": true,
+          "message": "TypeError: Failed to fetch"
+        },
+        "blocked": [
+          "https://provider.invalid/qa-canary"
+        ]
+      }
+    }
+  ]
+}

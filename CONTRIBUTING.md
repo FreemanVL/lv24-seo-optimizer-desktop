@@ -86,7 +86,7 @@ cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings &
   minutes, paid storage, paid signing or paid third-party services.
 - The desktop workflow is manual (`workflow_dispatch`) and owner-gated. Do not add push, tag or
   release triggers that spend minutes unexpectedly.
-- The latest published line is `0.10.0` (2026-12-16); `0.9.9` (2026-11-20) is the previous line; older lines stay on Releases for rollback. The current source candidate is `0.10.1` (engine `0.18.2`), not yet published.
+- The latest published line is `0.10.0` (2026-12-16); `0.9.9` (2026-11-20) is the previous line; older lines stay on Releases for rollback. The current source candidate is `0.11.0` (engine `0.18.2`, UX overhaul), not yet published.
 - Artifact retention is 7 days.
 - Keep hard budgets and overage blocking enabled. A green local build is not proof that a remote
   pipeline ran.

@@ -298,7 +298,7 @@ function buildFixtures() {
   const shellStatus = {
     desktop: {
       name: "LV24 SEO Optimizer",
-      version: "0.10.1",
+      version: "0.11.0",
       identifier: "by.lv24.seo-optimizer",
     },
     engine: {

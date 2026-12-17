@@ -3,7 +3,7 @@
 ## Supported versions
 
 `lv24-seo-optimizer-desktop` is **pre-release**. `0.10.0` is the current release and the latest
-published line (2026-12-16); `0.10.1` is a source candidate pinning engine `0.18.2` and is not yet
+published line (2026-12-16); `0.11.0` is a source candidate pinning engine `0.18.2` and is not yet
 published. `0.9.9` (2026-11-20), `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`,
 `0.9.1`, `0.9.0` and `0.8.0` remain available for rollback. `0.1.0` is a Windows-only preview with
 no updater and is upgraded manually. Security fixes are provided for the latest release line; older
@@ -150,7 +150,7 @@ Read [`docs/security.md`](docs/security.md) for the full model. The essentials:
   registered when it spawned them; nothing is matched by image name, so another installed copy or a
   terminal run is untouched. If a tracked sidecar cannot be stopped, the install is blocked with
   `UPDATE_ENGINE_BUSY` rather than starting an installer that would fail on a locked file.
-- `0.1.0` has no updater. Install the current release (`0.10.0`) manually once; auto-update works from `0.2.0` onward. The source candidate `0.10.1` has not been released.
+- `0.1.0` has no updater. Install the current release (`0.10.0`) manually once; auto-update works from `0.2.0` onward. The source candidate `0.11.0` has not been released.
 - A signature failure blocks the artifact and points to the release page. It is not treated as an
   offline error and the same artifact is not retried.
 
