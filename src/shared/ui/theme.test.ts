@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync(new URL("../../app/styles/global.css", import.meta.url), "utf8");
 const rootEnd = /\r?\n}\r?\n/.exec(css);
 if (!rootEnd) throw new Error("global.css has no closing root token block");
-const lightBlock = /@media \(prefers-color-scheme: light\)\s*\{\s*:root\s*\{([^}]+)\}\s*\}/.exec(css);
+const lightBlock = /@media \(prefers-color-scheme: light\)\s*\{\s*:root:not\(\[data-theme="dark"\]\)\s*\{([^}]+)\}\s*\}/.exec(css);
 if (!lightBlock) throw new Error("Missing light theme");
 const tokenBlock = css.slice(0, rootEnd.index);
 const tokens = new Map([...tokenBlock.matchAll(/(--[\w-]+):\s*(#[a-f\d]{6});/gi)].map((match) => [match[1], match[2]]));
@@ -20,7 +20,7 @@ function contrast(first: string, second: string, palette = tokens): number {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
-describe("dark theme accessibility", () => {
+describe("theme accessibility", () => {
   it("meets AA for ordinary text, semantic statuses and button text", () => {
     const pairs = [
       ["--text", "--canvas"], ["--text", "--surface"], ["--text-muted", "--surface"],
@@ -37,7 +37,9 @@ describe("dark theme accessibility", () => {
   });
 
   it("keeps raw theme colors, type sizes and radii inside the token block", () => {
-    const body = css.slice(rootEnd.index + rootEnd[0].length).replace(lightBlock[0], "");
+    const explicit = /:root\[data-theme="light"\]\s*\{([^}]+)\}/.exec(css);
+    expect(explicit?.[1]).toBe(lightBlock[1]);
+    const body = css.slice(rootEnd.index + rootEnd[0].length).replace(lightBlock[0], "").replace(explicit?.[0] ?? "", "");
     expect(body).not.toMatch(/#[a-f\d]{3,8}\b|rgba?\(/i);
     expect(body).not.toMatch(/font-size:\s*\d/);
     expect(body).not.toMatch(/border-radius:\s*\d+px/);

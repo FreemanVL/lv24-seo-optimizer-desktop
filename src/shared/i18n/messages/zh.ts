@@ -1,6 +1,10 @@
 import type { Messages } from "./en";
 
 export const zh: Messages = {
+  "theme.label": "\u4e3b\u9898",
+  "theme.system": "\u7cfb\u7edf",
+  "theme.light": "\u6d45\u8272",
+  "theme.dark": "\u6df1\u8272",
   "nav.group.workspace": "\u5de5\u4f5c\u533a",
   "nav.group.analysis": "\u5206\u6790",
   "nav.group.operations": "\u64cd\u4f5c",

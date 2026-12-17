@@ -1,6 +1,10 @@
 import type { Messages } from "./en";
 
 export const ru: Messages = {
+  "theme.label": "\u0422\u0435\u043c\u0430",
+  "theme.system": "\u0421\u0438\u0441\u0442\u0435\u043c\u0430",
+  "theme.light": "\u0421\u0432\u0435\u0442\u043b\u0430\u044f",
+  "theme.dark": "\u0422\u0451\u043c\u043d\u0430\u044f",
   "nav.group.workspace": "\u0420\u0430\u0431\u043e\u0447\u0430\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
   "nav.group.analysis": "\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430",
   "nav.group.operations": "\u041e\u043f\u0435\u0440\u0430\u0446\u0438\u0438",

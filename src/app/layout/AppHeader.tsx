@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useLocation } from "react-router-dom";
 import { useRootStore } from "@/app/providers/StoreProvider";
+import { ThemePicker } from "@/app/layout/ThemePicker";
 import { WorkspaceChip } from "@/app/layout/WorkspaceChip";
 import { UpdateBadge } from "@/features/update";
 import {
@@ -57,6 +58,7 @@ export const AppHeader = observer(function AppHeader() {
               : t("engine.offline")}
         </span>
         <UpdateBadge />
+        <ThemePicker />
         <div className="locale-switch" role="group" aria-label={t("locale.label")}>
           {LOCALES.map((item) => (
             <button

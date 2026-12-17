@@ -1,4 +1,8 @@
 export const en = {
+  "theme.label": "Theme",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
   "nav.group.workspace": "Workspace",
   "nav.group.analysis": "Analysis",
   "nav.group.operations": "Operations",
