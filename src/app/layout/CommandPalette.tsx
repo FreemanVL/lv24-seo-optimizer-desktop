@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { NAV_ITEMS } from "./AppNav";
 import { useI18n } from "@/shared/i18n";
 
 export function CommandPalette() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -30,7 +31,14 @@ export function CommandPalette() {
     <button type="button" className="command-trigger" onClick={open}>{t("command.title")} <kbd>Ctrl+K</kbd></button>
     <dialog ref={dialog} className="command-dialog" aria-label={t("command.title")}>
       <input ref={search} className="input" value={query} onChange={event => setQuery(event.target.value)}
-        aria-label={t("command.search")} placeholder={t("command.search")} />
+        aria-label={t("command.search")} placeholder={t("command.search")}
+        onKeyDown={event => {
+          if (event.key === "Enter" && items[0] && !event.nativeEvent.isComposing) {
+            event.preventDefault(); dialog.current?.close(); navigate(items[0].to);
+          } else if (event.key === "ArrowDown") {
+            event.preventDefault(); dialog.current?.querySelector<HTMLAnchorElement>(".command-results a")?.focus();
+          }
+        }} />
       <nav className="command-results" aria-label={t("nav.primary")}>
         {items.map(item => <Link key={item.to} to={item.to} className="sidebar-link" onClick={() => dialog.current?.close()}>{t(item.key)}</Link>)}
         {!items.length && <p>{t("command.empty")}</p>}
