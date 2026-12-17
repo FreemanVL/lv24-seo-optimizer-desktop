@@ -1,6 +1,6 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { relaunch } from "@tauri-apps/plugin-process";
+
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { makeAutoObservable } from "mobx";
 import { toAppError, type AppError } from "@/shared/lib/errors";
@@ -400,6 +400,7 @@ export class UpdateStore {
 
   private async restart(): Promise<boolean> {
     try {
+      const { relaunch } = await import("@tauri-apps/plugin-process");
       await relaunch();
       return true;
     } catch (error) {
