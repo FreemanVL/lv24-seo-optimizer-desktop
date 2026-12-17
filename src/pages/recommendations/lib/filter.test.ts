@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Recommendation } from "@/entities/recommendation/model/types";
 import {
+  filterRecommendations,
   matchesSearch,
+  recommendationFacets,
   recommendationSearchText,
   sortRecommendations,
 } from "./filter";
@@ -95,5 +97,82 @@ describe("sortRecommendations", () => {
       "medium",
       "critical-2",
     ]);
+  });
+
+  it("sorts by expected clicks with missing values last and stable ties", () => {
+    const items = [
+      recommendation({ id: "none" }),
+      recommendation({ id: "ten", expected_clicks: 10 }),
+      recommendation({ id: "thirty", expected_clicks: 30 }),
+      recommendation({ id: "ten-2", expected_clicks: 10 }),
+    ];
+    expect(
+      sortRecommendations(items, "impact-desc").map((item) => item.id),
+    ).toEqual(["thirty", "ten", "ten-2", "none"]);
+    expect(items.map((item) => item.id)).toEqual([
+      "none",
+      "ten",
+      "thirty",
+      "ten-2",
+    ]);
+  });
+});
+
+describe("recommendationFacets", () => {
+  it("counts only present severities and categories in canonical order", () => {
+    const facets = recommendationFacets([
+      recommendation({ id: "a", severity: "low", category: "crawl" }),
+      recommendation({ id: "b", severity: "high", category: "crawl" }),
+      recommendation({ id: "c", severity: "high", category: "opportunity" }),
+    ]);
+    expect(facets.severities).toEqual([
+      { value: "high", count: 2 },
+      { value: "low", count: 1 },
+    ]);
+    expect(facets.categories).toEqual([
+      { value: "opportunity", count: 1 },
+      { value: "crawl", count: 2 },
+    ]);
+  });
+});
+
+describe("filterRecommendations", () => {
+  const items = [
+    recommendation({ id: "a", severity: "high", category: "crawl", source: "crawl" }),
+    recommendation({ id: "b", severity: "low", category: "opportunity", source: "gsc" }),
+    recommendation({ id: "c", severity: "high", category: "crawl", source: "report", expected_clicks: 12 }),
+  ];
+  const searchText = (item: Recommendation) =>
+    `${item.id} ${item.category} ${item.source}`.toLowerCase();
+
+  it("combines category, severity, source and query filters, then sorts", () => {
+    const result = filterRecommendations(
+      items,
+      {
+        source: "all",
+        severity: "high",
+        category: "crawl",
+        query: "crawl",
+        sort: "impact-desc",
+      },
+      searchText,
+    );
+    expect(result.map((item) => item.id)).toEqual(["c", "a"]);
+  });
+
+  it("returns nothing when a category filter excludes every item", () => {
+    expect(
+      filterRecommendations(
+        items,
+        {
+          source: "all",
+          severity: "all",
+          category: "configuration",
+          query: "",
+          sort: "report",
+        },
+        searchText,
+      ),
+    ).toEqual([]);
   });
 });

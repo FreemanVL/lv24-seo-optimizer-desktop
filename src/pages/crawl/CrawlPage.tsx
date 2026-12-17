@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
 import { useRootStore } from "@/app/providers/StoreProvider";
@@ -14,7 +14,6 @@ import {
 import { useI18n } from "@/shared/i18n";
 import { appErrorText } from "@/shared/lib/errors";
 import { formatDateTime, formatNumber } from "@/shared/lib/format";
-import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -22,19 +21,21 @@ import { Loading } from "@/shared/ui/Loading";
 import { Notice } from "@/shared/ui/Notice";
 import { CrawlExportPanel } from "@/features/crawl/ui/CrawlExportPanel";
 import { CrawlRunForm } from "@/features/crawl/ui/CrawlRunForm";
-import { IssueFilters } from "@/features/crawl/ui/IssueFilters";
-import { IssueTable } from "@/features/crawl/ui/IssueTable";
-import { crawlCopy } from "@/features/crawl/model/copy";
 import { isValidMaxUrls, isValidStartUrl } from "@/features/crawl/lib/validate";
+import { CrawlOverview } from "./CrawlOverview";
+import { CrawlWorkspace, type CrawlView } from "./CrawlWorkspace";
+import { crawlPageCopy } from "./copy";
+import {
+  crawlIssueDistribution,
+  crawlRuleGroups,
+  type CrawlSort,
+} from "./lib/issueView";
 import "./crawl.css";
-
-/** DOM budget: the engine can return far more rows than a table should render. */
-const VISIBLE_LIMIT = 500;
 
 export const CrawlPage = observer(function CrawlPage() {
   const { t, locale } = useI18n();
   const { engine, crawl: store } = useRootStore();
-  const copy = useMemo(() => crawlCopy(locale), [locale]);
+  const copy = useMemo(() => crawlPageCopy(locale), [locale]);
   const [start, setStart] = useState("");
   const [maxUrls, setMaxUrls] = useState("");
   const [observations, setObservations] = useState(false);
@@ -43,6 +44,9 @@ export const CrawlPage = observer(function CrawlPage() {
   const [filters, setFilters] = useState<CrawlFilters>({
     ...CRAWL_FILTERS_DEFAULT,
   });
+  const [view, setView] = useState<CrawlView>("rules");
+  const [sort, setSort] = useState<CrawlSort>("priority");
+  const [selectedRule, setSelectedRule] = useState<string | null>(null);
 
   const configPath = engine.status?.configPath ?? null;
   const blocked = engine.offline || engine.loading || !configPath;
@@ -56,11 +60,25 @@ export const CrawlPage = observer(function CrawlPage() {
     () => sortCrawlIssues(filterCrawlIssues(issues, activeFilters)),
     [issues, activeFilters.severity, activeFilters.rule, activeFilters.query],
   );
-  const displayedIssues = visibleIssues.slice(0, VISIBLE_LIMIT);
+  const distribution = useMemo(
+    () => crawlIssueDistribution(issues, result?.summary.issues ?? null),
+    [issues, result?.summary.issues],
+  );
+  const ruleGroups = useMemo(
+    () => crawlRuleGroups(visibleIssues, sort),
+    [visibleIssues, sort],
+  );
   const limitations = crawlLimitations(result, store.meta);
   const warnings = [
     ...new Set(store.warnings.filter((item) => item.trim() !== "")),
   ];
+
+  useEffect(() => {
+    // A new result starts with the focused grouped view and no open drilldown.
+    setSelectedRule(null);
+    setView("rules");
+    setSort("priority");
+  }, [store.result]);
 
   const submit = async () => {
     if (blocked || store.loading) {
@@ -76,6 +94,9 @@ export const CrawlPage = observer(function CrawlPage() {
       return;
     }
     setFilters({ ...CRAWL_FILTERS_DEFAULT });
+    setSelectedRule(null);
+    setView("rules");
+    setSort("priority");
     const args: { start?: string; maxUrls?: number; observations?: boolean } = {};
     if (observations) args.observations = true;
     if (trimmedStart) {
@@ -91,7 +112,16 @@ export const CrawlPage = observer(function CrawlPage() {
     await engine.load();
   };
 
-  const resetFilters = () => setFilters({ ...CRAWL_FILTERS_DEFAULT });
+  const resetFilters = () => {
+    setFilters({ ...CRAWL_FILTERS_DEFAULT });
+    setSelectedRule(null);
+  };
+
+  const openRuleIssues = (rule: string) => {
+    setView("issues");
+    setSelectedRule(null);
+    setFilters({ ...activeFilters, rule });
+  };
 
   const requestText = result
     ? result.summary.request_count === null &&
@@ -110,7 +140,7 @@ export const CrawlPage = observer(function CrawlPage() {
     : copy.issuesTitle;
 
   return (
-    <section className="page crawl-page">
+    <section className="page crawl-page" data-testid="crawl-page-root">
       <header className="page-header">
         <div>
           <h1>{copy.title}</h1>
@@ -224,112 +254,50 @@ export const CrawlPage = observer(function CrawlPage() {
 
       {result ? (
         <>
-          <Card>
+          <CrawlOverview
+            result={result}
+            copy={copy}
+            locale={locale}
+            distribution={distribution}
+            requestText={requestText}
+          />
+
+          <Card
+            id="crawl-issues"
+            className="crawl-issues-card"
+            data-testid="crawl-issues-card"
+          >
             <div className="card-header">
               <div>
-                <h2>{copy.summaryTitle}</h2>
-                <p className="muted small">{copy.summaryHint}</p>
-              </div>
-              <div className="badge-row">
-                {result.summary.truncated === true ? (
-                  <Badge tone="warning">{copy.truncated}</Badge>
-                ) : result.summary.truncated === false ? (
-                  <Badge tone="success">{copy.notTruncated}</Badge>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="crawl-facts">
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statUrls}</span>
-                <strong>{formatNumber(result.summary.urls, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statFetched}</span>
-                <strong>{formatNumber(result.summary.fetched, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statErrors}</span>
-                <strong>{formatNumber(result.summary.errors, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statBlocked}</span>
-                <strong>{formatNumber(result.summary.blocked, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statIssues}</span>
-                <strong>{formatNumber(result.summary.issues, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statSitemap}</span>
-                <strong>{formatNumber(result.summary.sitemap_urls, locale)}</strong>
-              </div>
-              <div className="crawl-fact">
-                <span className="muted small">{copy.statRequests}</span>
-                <strong>{requestText}</strong>
-              </div>
-            </div>
-
-            {result.summary.start_url || result.summary.site_url ? (
-              <p className="muted small crawl-source">
-                {result.summary.start_url ? (
-                  <span>
-                    {copy.startLabel}: <code>{result.summary.start_url}</code>
-                  </span>
-                ) : null}
-                {result.summary.site_url ? (
-                  <span>
-                    {copy.siteLabel}: <code>{result.summary.site_url}</code>
-                  </span>
-                ) : null}
-              </p>
-            ) : null}
-          </Card>
-
-          <Card>
-            <div className="card-header">
-              <div>
+                <p className="eyebrow">{copy.filtersTitle}</p>
                 <h2>{issueHeading}</h2>
-                <p className="muted small">{copy.filtersTitle}</p>
+                <p className="muted small">{copy.issuesCaption}</p>
               </div>
             </div>
 
-            <IssueFilters
+            <CrawlWorkspace
               copy={copy}
+              locale={locale}
+              issues={issues}
+              visibleIssues={visibleIssues}
+              groups={ruleGroups}
               facets={facets}
               filters={activeFilters}
-              visibleCount={visibleIssues.length}
-              totalCount={issues.length}
-              onChange={setFilters}
-              onReset={resetFilters}
-            />
-
-            {issues.length === 0 ? (
-              <EmptyState title={copy.cleanTitle} hint={copy.cleanHint} />
-            ) : visibleIssues.length === 0 ? (
-              <EmptyState
-                title={copy.filteredEmptyTitle}
-                hint={copy.filteredEmptyHint}
-                action={
-                  <Button variant="secondary" onClick={resetFilters}>
-                    {copy.resetFilters}
-                  </Button>
+              view={view}
+              sort={sort}
+              selectedRule={selectedRule}
+              onFiltersChange={setFilters}
+              onResetFilters={resetFilters}
+              onViewChange={(next) => {
+                setView(next);
+                if (next === "issues") {
+                  setSelectedRule(null);
                 }
-              />
-            ) : (
-              <>
-                {visibleIssues.length > VISIBLE_LIMIT ? (
-                  <Notice variant="info">
-                    <span>
-                      {copy.tableCap
-                        .replace("{shown}", String(displayedIssues.length))
-                        .replace("{total}", String(visibleIssues.length))}
-                    </span>
-                  </Notice>
-                ) : null}
-                <IssueTable copy={copy} issues={displayedIssues} />
-              </>
-            )}
+              }}
+              onSortChange={setSort}
+              onSelectRule={setSelectedRule}
+              onOpenRuleIssues={openRuleIssues}
+            />
           </Card>
 
           {limitations.length ? (

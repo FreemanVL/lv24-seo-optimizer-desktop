@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
 import { useRootStore } from "@/app/providers/StoreProvider";
@@ -14,7 +14,6 @@ import { Loading } from "@/shared/ui/Loading";
 import { Notice } from "@/shared/ui/Notice";
 import { useFeedback } from "@/shared/ui/Feedback";
 import { openPath } from "@/entities/config";
-import { ReportSectionView } from "@/entities/report/ui/ReportSectionView";
 import {
   activePeriod,
   sameWindowParams,
@@ -37,9 +36,50 @@ import {
 import { ReportDiffCard } from "./ReportDiffCard";
 import { ReportDigestCard } from "./ReportDigestCard";
 import { ReportCwvCard } from "./ReportCwvCard";
+import { ReportActionQueue } from "./ReportActionQueue";
+import { ReportSectionsPanel } from "./ReportSectionsPanel";
+import { reportsPageCopy } from "./copy";
+import { reportSourceGaps, type SourceGapState } from "./lib/reportWorkflow";
+import "./reports.css";
+
+function SourceGroup({
+  label,
+  tone,
+  items,
+}: {
+  label: string;
+  tone: "neutral" | "danger" | "warning" | "info";
+  items: readonly string[];
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <div className="report-source-group">
+      <span className="muted small">{label}</span>
+      <div className="badge-row">
+        {items.map((item) => (
+          <Badge key={item} tone={tone}>
+            {item}
+          </Badge>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const SOURCE_GAP_META: Record<
+  SourceGapState,
+  { tone: "danger" | "warning" | "info"; copyKey: "sourcesFailed" | "sourcesMissing" | "sourcesIncomplete" }
+> = {
+  failed: { tone: "danger", copyKey: "sourcesFailed" },
+  missing: { tone: "warning", copyKey: "sourcesMissing" },
+  incomplete: { tone: "info", copyKey: "sourcesIncomplete" },
+};
 
 export const ReportsPage = observer(function ReportsPage() {
   const { t, locale } = useI18n();
+  const pageCopy = useMemo(() => reportsPageCopy(locale), [locale]);
   const { engine, reports, runs } = useRootStore();
   const { notify } = useFeedback();
   const [opening, setOpening] = useState(false);
@@ -77,6 +117,27 @@ export const ReportsPage = observer(function ReportsPage() {
   const warnings = [
     ...new Set([...(report?.warnings ?? []), ...reports.warnings]),
   ].filter((item) => typeof item === "string" && item.trim());
+
+  const sourceGaps = reportSourceGaps(meta);
+  const listedSources = Array.isArray(meta.sources)
+    ? [
+        ...new Set(
+          meta.sources.filter(
+            (item): item is string =>
+              typeof item === "string" && item.trim() !== "",
+          ),
+        ),
+      ]
+    : [];
+  const hasSourceMetadata =
+    Array.isArray(meta.sources) ||
+    Array.isArray(meta.sources_failed) ||
+    Array.isArray(meta.sources_missing) ||
+    Array.isArray(meta.sources_incomplete);
+  const sourcesByState = (state: SourceGapState): string[] =>
+    sourceGaps
+      .filter((gap) => gap.state === state)
+      .map((gap) => gap.source);
 
   useEffect(() => {
     // A report from another workspace must not keep an open error from the
@@ -169,7 +230,7 @@ export const ReportsPage = observer(function ReportsPage() {
   );
 
   return (
-    <section className="page">
+    <section className="page report-page" data-testid="reports-page-root">
       <header className="page-header">
         <div>
           <h1>{t("reports.title")}</h1>
@@ -323,7 +384,45 @@ export const ReportsPage = observer(function ReportsPage() {
 
       {report ? (
         <>
-          <Card className="report-summary">
+          <nav
+            className="report-toc"
+            aria-label={pageCopy.tocLabel}
+            data-testid="report-toc"
+          >
+            <a className="report-toc-link" href="#report-overview">
+              {pageCopy.navOverview}
+            </a>
+            <a className="report-toc-link" href="#report-actions">
+              {pageCopy.navActions}
+            </a>
+            <a className="report-toc-link" href="#report-diff">
+              {pageCopy.navCompare}
+            </a>
+            {digestSection ? (
+              <a className="report-toc-link" href="#report-digest">
+                {pageCopy.navDigest}
+              </a>
+            ) : null}
+            {cwvSection ? (
+              <a className="report-toc-link" href="#report-cwv">
+                {pageCopy.navCwv}
+              </a>
+            ) : null}
+            {sections.length ? (
+              <a className="report-toc-link" href="#report-sections">
+                {pageCopy.navSections}
+              </a>
+            ) : null}
+            <a className="report-toc-link" href="#report-export">
+              {pageCopy.navExport}
+            </a>
+          </nav>
+
+          <Card
+            id="report-overview"
+            className="report-summary report-anchor"
+            data-testid="report-overview"
+          >
             <div className="card-header">
               <div>
                 <p className="eyebrow">{t("reports.latest")}</p>
@@ -373,21 +472,81 @@ export const ReportsPage = observer(function ReportsPage() {
                 </span>
               ) : null}
             </div>
+
+            {hasSourceMetadata ? (
+              <div
+                className="report-source-status"
+                data-testid="report-source-status"
+              >
+                <h3>{pageCopy.sourcesTitle}</h3>
+                <div className="report-source-groups">
+                  <SourceGroup
+                    label={pageCopy.sourcesListed}
+                    tone="neutral"
+                    items={listedSources}
+                  />
+                  {(["failed", "missing", "incomplete"] as const).map(
+                    (state) => {
+                      const config = SOURCE_GAP_META[state];
+                      return (
+                        <SourceGroup
+                          key={state}
+                          label={pageCopy[config.copyKey]}
+                          tone={config.tone}
+                          items={sourcesByState(state)}
+                        />
+                      );
+                    },
+                  )}
+                </div>
+                {listedSources.length === 0 && sourceGaps.length === 0 ? (
+                  <p className="muted small">{pageCopy.sourcesNone}</p>
+                ) : null}
+              </div>
+            ) : null}
           </Card>
 
-          {diffCard}
+          <div id="report-actions" className="report-anchor">
+            <ReportActionQueue
+              meta={meta}
+              digestSection={digestSection}
+              cwvSection={cwvSection}
+              cwvLimitations={cwvLimitations}
+            />
+          </div>
 
-          <ReportDigestCard section={digestSection} />
+          <div id="report-diff" className="report-anchor">
+            {diffCard}
+          </div>
 
-          <ReportCwvCard section={cwvSection} limitations={cwvLimitations} />
+          {digestSection ? (
+            <div id="report-digest" className="report-anchor">
+              <ReportDigestCard section={digestSection} />
+            </div>
+          ) : null}
+
+          {cwvSection ? (
+            <div id="report-cwv" className="report-anchor">
+              <ReportCwvCard
+                section={cwvSection}
+                limitations={cwvLimitations}
+              />
+            </div>
+          ) : null}
 
           {sections.length ? (
-            sections.map((section, index) => (
-              <ReportSectionView
-                key={`${section.key}-${index}`}
-                section={section}
-              />
-            ))
+            <section
+              id="report-sections"
+              className="report-sections-block report-anchor"
+              aria-label={pageCopy.sectionsTitle}
+            >
+              <div className="report-block-heading">
+                <p className="eyebrow">{pageCopy.navSections}</p>
+                <h2>{pageCopy.sectionsTitle}</h2>
+                <p className="muted small">{pageCopy.sectionsHint}</p>
+              </div>
+              <ReportSectionsPanel sections={sections} />
+            </section>
           ) : (
             <Card>
               <p className="muted">{t("reports.noSections")}</p>
@@ -416,11 +575,13 @@ export const ReportsPage = observer(function ReportsPage() {
             </Card>
           ) : null}
 
-          <ReportExportPanel
-            report={report}
-            meta={meta}
-            exportDir={engine.status?.paths?.exportDir ?? null}
-          />
+          <div id="report-export" className="report-anchor">
+            <ReportExportPanel
+              report={report}
+              meta={meta}
+              exportDir={engine.status?.paths?.exportDir ?? null}
+            />
+          </div>
         </>
       ) : null}
 

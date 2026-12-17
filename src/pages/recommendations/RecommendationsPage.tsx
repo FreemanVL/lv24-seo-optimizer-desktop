@@ -4,11 +4,11 @@ import { Link } from "react-router-dom";
 import { useRootStore } from "@/app/providers/StoreProvider";
 import { useRecommendationCopy } from "@/entities/recommendation/model/useRecommendationCopy";
 import {
+  RECOMMENDATION_CATEGORIES,
   RECOMMENDATION_SEVERITIES,
   recommendationContext,
 } from "@/entities/recommendation/model/types";
 import { buildRecommendations } from "@/entities/recommendation/lib/buildRecommendations";
-import { RecommendationCard } from "@/entities/recommendation/ui/RecommendationCard";
 import { AgentTaskStore } from "@/features/agent-task/model/AgentTaskStore";
 import { AgentQueue } from "@/features/agent-task/ui/AgentQueue";
 import {
@@ -18,7 +18,7 @@ import {
 import { writeTextFile } from "@/shared/desktop/files";
 import { useI18n } from "@/shared/i18n";
 import { appErrorText } from "@/shared/lib/errors";
-import { formatDateTime } from "@/shared/lib/format";
+import { formatDateTime, formatNumber } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
@@ -29,13 +29,22 @@ import { Loading } from "@/shared/ui/Loading";
 import { Notice } from "@/shared/ui/Notice";
 import { Select } from "@/shared/ui/Select";
 import { useFeedback } from "@/shared/ui/Feedback";
+import { RecommendationTable, RecommendationPager } from "./RecommendationTable";
+import { RecommendationsOverview } from "./RecommendationsOverview";
+import {
+  fillRecommendationsCopy,
+  recommendationsPageCopy,
+} from "./copy";
 import { planBulkExport, pendingQueueIds } from "./lib/bulk";
 import {
-  matchesSearch,
+  filterRecommendations,
+  recommendationFacets,
   recommendationSearchText,
-  sortRecommendations,
   type RecommendationSort,
 } from "./lib/filter";
+import "./recommendations.css";
+
+const PAGE_SIZE = 50;
 
 export interface RecommendationsPageProps {
   /** Optional shared queue; the page owns a local store otherwise. */
@@ -47,14 +56,18 @@ export const RecommendationsPage = observer(function RecommendationsPage({
 }: RecommendationsPageProps = {}) {
   const { locale, t } = useI18n();
   const copy = useRecommendationCopy();
+  const pageCopy = useMemo(() => recommendationsPageCopy(locale), [locale]);
   const { engine, reports, stats } = useRootStore();
   const { notify } = useFeedback();
   const [localQueue] = useState(() => new AgentTaskStore());
   const queue = queueStore ?? localQueue;
   const [sourceFilter, setSourceFilter] = useState("all");
   const [severityFilter, setSeverityFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<RecommendationSort>("report");
+  const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bulkExporting, setBulkExporting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const configPath = engine.status?.configPath ?? null;
@@ -75,6 +88,10 @@ export const RecommendationsPage = observer(function RecommendationsPage({
     () => buildRecommendations(reports.report, stats.data),
     [reports.report, stats.data],
   );
+  const facets = useMemo(
+    () => recommendationFacets(recommendations),
+    [recommendations],
+  );
 
   const sources = useMemo(
     () =>
@@ -92,21 +109,54 @@ export const RecommendationsPage = observer(function RecommendationsPage({
     (RECOMMENDATION_SEVERITIES as readonly string[]).includes(severityFilter)
       ? severityFilter
       : "all";
-  const filtered = sortRecommendations(
-    recommendations.filter(
-      (item) =>
-        (effectiveSource === "all" || item.source === effectiveSource) &&
-        (effectiveSeverity === "all" || item.severity === effectiveSeverity) &&
-        matchesSearch(
-          recommendationSearchText(item, copy.taskText, copy.sourceLabel, {
-            severity: copy.severity[item.severity],
-            category: copy.category[item.category],
-          }),
-          search,
-        ),
-    ),
-    sort,
+  const effectiveCategory =
+    categoryFilter === "all" ||
+    ((RECOMMENDATION_CATEGORIES as readonly string[]).includes(categoryFilter) &&
+      facets.categories.some((item) => item.value === categoryFilter))
+      ? categoryFilter
+      : "all";
+
+  const filtered = filterRecommendations(
+    recommendations,
+    {
+      source: effectiveSource,
+      severity: effectiveSeverity,
+      category: effectiveCategory,
+      query: search,
+      sort,
+    },
+    (item) =>
+      recommendationSearchText(item, copy.taskText, copy.sourceLabel, {
+        severity: copy.severity[item.severity],
+        category: copy.category[item.category],
+      }),
   );
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pages);
+  const pageItems = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+  const filtersChanged =
+    effectiveSource !== "all" ||
+    effectiveSeverity !== "all" ||
+    effectiveCategory !== "all" ||
+    search !== "";
+
+  useEffect(() => {
+    // Any narrowing changes the result set; start at page one and collapse
+    // the previous drilldown so it never points at a filtered-out task.
+    setPage(1);
+    setSelectedId(null);
+  }, [
+    effectiveSource,
+    effectiveSeverity,
+    effectiveCategory,
+    search,
+    sort,
+    recommendations,
+  ]);
 
   const buildWeekly = async () => {
     if (blocked) {
@@ -206,7 +256,7 @@ export const RecommendationsPage = observer(function RecommendationsPage({
   };
 
   /**
-   * Bulk export writes one brief per visible task into the shell export root.
+   * Bulk export writes one brief per matching task into the shell export root.
    * A partial write is reported honestly instead of claiming full success.
    */
   const exportVisible = async () => {
@@ -260,11 +310,17 @@ export const RecommendationsPage = observer(function RecommendationsPage({
   const resetFilters = () => {
     setSourceFilter("all");
     setSeverityFilter("all");
+    setCategoryFilter("all");
     setSearch("");
+    setPage(1);
+    setSelectedId(null);
   };
 
   return (
-    <section className="page">
+    <section
+      className="page rec-page"
+      data-testid="recommendations-page-root"
+    >
       <header className="page-header">
         <div>
           <h1>{copy.title}</h1>
@@ -411,89 +467,200 @@ export const RecommendationsPage = observer(function RecommendationsPage({
       ) : null}
 
       {recommendations.length > 0 ? (
-        <Card>
-          <div className="toolbar">
-            <Field
-              id="recommendation-search"
-              label={t("recommendations.search.label")}
-            >
-              <Input
-                id="recommendation-search"
-                type="search"
-                value={search}
-                placeholder={t("recommendations.search.placeholder")}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </Field>
-            <Field id="recommendation-source" label={copy.filters.source}>
-              <Select
-                id="recommendation-source"
-                value={effectiveSource}
-                onChange={(event) => setSourceFilter(event.target.value)}
-              >
-                <option value="all">{copy.filters.allSources}</option>
-                {sources.map((source) => (
-                  <option key={source} value={source}>
-                    {copy.sourceLabel(source)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="recommendation-severity" label={copy.filters.severity}>
-              <Select
-                id="recommendation-severity"
-                value={effectiveSeverity}
-                onChange={(event) => setSeverityFilter(event.target.value)}
-              >
-                <option value="all">{copy.filters.allSeverities}</option>
-                {RECOMMENDATION_SEVERITIES.map((severity) => (
-                  <option key={severity} value={severity}>
-                    {copy.severity[severity]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field
-              id="recommendation-sort"
-              label={t("recommendations.sort.label")}
-            >
-              <Select
-                id="recommendation-sort"
-                value={sort}
-                onChange={(event) =>
-                  setSort(event.target.value as RecommendationSort)
-                }
-              >
-                <option value="report">{t("recommendations.sort.report")}</option>
-                <option value="severity-desc">
-                  {t("recommendations.sort.severityDesc")}
-                </option>
-                <option value="severity-asc">
-                  {t("recommendations.sort.severityAsc")}
-                </option>
-              </Select>
-            </Field>
-          </div>
-          {filtered.length > 0 ? (
-            <div
-              className="form-actions"
-              role="group"
-              aria-label={t("recommendations.bulk.label")}
-            >
-              <span className="muted small" aria-live="polite">
-                {t("recommendations.bulk.visible", { count: filtered.length })}
-              </span>
-              <Button variant="secondary" onClick={queueVisible}>
-                {t("recommendations.bulk.queue")}
-              </Button>
-              <Button
-                variant="secondary"
-                loading={bulkExporting}
-                onClick={() => void exportVisible()}
-              >
-                {t("recommendations.bulk.export")}
-              </Button>
+        <RecommendationsOverview
+          recommendations={recommendations}
+          pageCopy={pageCopy}
+          locale={locale}
+        />
+      ) : null}
+
+      {recommendations.length > 0 ? (
+        <Card
+          id="recommendations-workspace"
+          data-testid="recommendations-workspace"
+        >
+          <div className="card-header">
+            <div>
+              <p className="eyebrow">{copy.title}</p>
+              <h2>{pageCopy.workspaceTitle}</h2>
+              <p className="muted small">{pageCopy.workspaceHint}</p>
             </div>
+            <span className="muted small" role="status">
+              {fillRecommendationsCopy(pageCopy.matching, {
+                shown: formatNumber(filtered.length, locale),
+                total: formatNumber(recommendations.length, locale),
+              })}
+            </span>
+          </div>
+
+          <div className="rec-controls">
+            <div
+              className="rec-chip-row"
+              role="group"
+              aria-label={copy.filters.severity}
+            >
+              <button
+                type="button"
+                className={`rec-chip${effectiveSeverity === "all" ? " is-active" : ""}`}
+                aria-pressed={effectiveSeverity === "all"}
+                data-testid="recommendation-severity-all"
+                onClick={() => setSeverityFilter("all")}
+              >
+                <span>{t("recommendations.filters.allSeverities")}</span>
+                <span className="rec-chip-count">
+                  {formatNumber(recommendations.length, locale)}
+                </span>
+              </button>
+              {facets.severities.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={`rec-chip${effectiveSeverity === item.value ? " is-active" : ""}`}
+                  aria-pressed={effectiveSeverity === item.value}
+                  data-testid={`recommendation-severity-${item.value}`}
+                  onClick={() => setSeverityFilter(item.value)}
+                >
+                  <span>{copy.severity[item.value]}</span>
+                  <span className="rec-chip-count">
+                    {formatNumber(item.count, locale)}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="toolbar rec-filters"
+              role="group"
+              aria-label={copy.title}
+            >
+              <Field
+                id="recommendation-search"
+                label={t("recommendations.search.label")}
+              >
+                <Input
+                  id="recommendation-search"
+                  type="search"
+                  value={search}
+                  placeholder={t("recommendations.search.placeholder")}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </Field>
+              <Field id="recommendation-source" label={copy.filters.source}>
+                <Select
+                  id="recommendation-source"
+                  value={effectiveSource}
+                  onChange={(event) => setSourceFilter(event.target.value)}
+                >
+                  <option value="all">{copy.filters.allSources}</option>
+                  {sources.map((source) => (
+                    <option key={source} value={source}>
+                      {copy.sourceLabel(source)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field
+                id="recommendation-category"
+                label={pageCopy.filtersCategory}
+              >
+                <Select
+                  id="recommendation-category"
+                  value={effectiveCategory}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                >
+                  <option value="all">{pageCopy.allCategories}</option>
+                  {facets.categories.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {copy.category[item.value]} ({item.count})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field
+                id="recommendation-sort"
+                label={t("recommendations.sort.label")}
+              >
+                <Select
+                  id="recommendation-sort"
+                  value={sort}
+                  onChange={(event) =>
+                    setSort(event.target.value as RecommendationSort)
+                  }
+                >
+                  <option value="report">{t("recommendations.sort.report")}</option>
+                  <option value="severity-desc">
+                    {t("recommendations.sort.severityDesc")}
+                  </option>
+                  <option value="severity-asc">
+                    {t("recommendations.sort.severityAsc")}
+                  </option>
+                  <option value="impact-desc">{pageCopy.sortImpact}</option>
+                </Select>
+              </Field>
+              <div className="rec-filter-actions">
+                <Button
+                  variant="ghost"
+                  className="btn-small"
+                  disabled={!filtersChanged}
+                  onClick={resetFilters}
+                >
+                  {copy.resetFilters}
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {filtered.length > 0 ? (
+            <>
+              <div
+                className="rec-bulk-bar"
+                role="group"
+                aria-label={t("recommendations.bulk.label")}
+              >
+                <div className="rec-bulk-copy">
+                  <span className="muted small" aria-live="polite">
+                    {t("recommendations.bulk.visible", {
+                      count: filtered.length,
+                    })}
+                  </span>
+                  <span className="muted small">{pageCopy.bulkScope}</span>
+                </div>
+                <div className="row-actions">
+                  <Button variant="secondary" onClick={queueVisible}>
+                    {t("recommendations.bulk.queue")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    loading={bulkExporting}
+                    onClick={() => void exportVisible()}
+                  >
+                    {t("recommendations.bulk.export")}
+                  </Button>
+                </div>
+              </div>
+
+              <RecommendationTable
+                pageItems={pageItems}
+                pageCopy={pageCopy}
+                queue={queue}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                onCopy={(id) => void copyPrompt(id)}
+                onAdd={addToQueue}
+                onExport={(id) => void exportTask(id)}
+              />
+              <RecommendationPager
+                pageCopy={pageCopy}
+                locale={locale}
+                page={safePage}
+                pageSize={PAGE_SIZE}
+                total={filtered.length}
+                onPage={(next) => {
+                  setPage(next);
+                  setSelectedId(null);
+                }}
+              />
+            </>
           ) : null}
         </Card>
       ) : null}
@@ -529,21 +696,6 @@ export const RecommendationsPage = observer(function RecommendationsPage({
             }
           />
         </Card>
-      ) : null}
-
-      {filtered.length > 0 ? (
-        <div className="dashboard-services">
-          {filtered.map((recommendation) => (
-            <RecommendationCard
-              key={recommendation.id}
-              recommendation={recommendation}
-              inQueue={queue.has(recommendation.id)}
-              onCopy={() => void copyPrompt(recommendation.id)}
-              onAdd={() => addToQueue(recommendation.id)}
-              onExport={() => void exportTask(recommendation.id)}
-            />
-          ))}
-        </div>
       ) : null}
 
       <AgentQueue
