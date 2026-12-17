@@ -1,6 +1,9 @@
 import type { Messages } from "./en";
 
 export const ru: Messages = {
+  "command.title": "\u0411\u044b\u0441\u0442\u0440\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434",
+  "command.search": "\u041d\u0430\u0439\u0442\u0438 \u0440\u0430\u0437\u0434\u0435\u043b",
+  "command.empty": "\u041d\u0435\u0442 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439",
   "theme.label": "\u0422\u0435\u043c\u0430",
   "theme.system": "\u0421\u0438\u0441\u0442\u0435\u043c\u0430",
   "theme.light": "\u0421\u0432\u0435\u0442\u043b\u0430\u044f",

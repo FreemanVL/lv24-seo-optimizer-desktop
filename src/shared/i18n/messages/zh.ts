@@ -1,6 +1,9 @@
 import type { Messages } from "./en";
 
 export const zh: Messages = {
+  "command.title": "\u5feb\u901f\u5bfc\u822a",
+  "command.search": "\u67e5\u627e\u90e8\u5206",
+  "command.empty": "\u65e0\u5339\u914d\u7ed3\u679c",
   "theme.label": "\u4e3b\u9898",
   "theme.system": "\u7cfb\u7edf",
   "theme.light": "\u6d45\u8272",

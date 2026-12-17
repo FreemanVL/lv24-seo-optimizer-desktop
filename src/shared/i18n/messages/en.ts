@@ -1,4 +1,7 @@
 export const en = {
+  "command.title": "Quick navigation",
+  "command.search": "Find a section",
+  "command.empty": "No matching sections",
   "theme.label": "Theme",
   "theme.system": "System",
   "theme.light": "Light",
