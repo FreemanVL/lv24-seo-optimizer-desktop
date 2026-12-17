@@ -1,6 +1,9 @@
-import { en, type MessageKey, type MessageParams } from "./messages/en";
-import { ru } from "./messages/ru";
-import { zh } from "./messages/zh";
+import {
+  en,
+  type MessageKey,
+  type MessageParams,
+  type Messages,
+} from "./messages/en";
 
 export const LOCALES = ["en", "ru", "zh"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -8,7 +11,34 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_STORAGE_KEY = "lv24.locale";
 
-export const dictionaries = { en, ru, zh } satisfies Record<Locale, object>;
+const loadedMessages = new Map<Locale, Messages>([["en", en]]);
+
+/** Used by tests to register the full dictionaries without bundling them eagerly. */
+export function registerLocaleMessages(locale: Locale, messages: Messages): void {
+  loadedMessages.set(locale, messages);
+}
+
+/**
+ * Load a non-default UI dictionary on demand. English is bundled eagerly; RU
+ * and ZH become separate chunks and are only fetched when the UI switches.
+ */
+export async function loadLocale(locale: Locale): Promise<boolean> {
+  if (loadedMessages.has(locale)) {
+    return true;
+  }
+  try {
+    if (locale === "ru") {
+      const module = await import("./messages/ru");
+      loadedMessages.set("ru", module.ru);
+    } else if (locale === "zh") {
+      const module = await import("./messages/zh");
+      loadedMessages.set("zh", module.zh);
+    }
+    return loadedMessages.has(locale);
+  } catch {
+    return false;
+  }
+}
 
 export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "ru" || value === "zh";
@@ -28,7 +58,7 @@ export function translate(
   key: MessageKey,
   params?: MessageParams,
 ): string {
-  const template = dictionaries[locale][key] ?? en[key] ?? key;
+  const template = loadedMessages.get(locale)?.[key] ?? en[key] ?? key;
   if (!params) {
     return template;
   }
