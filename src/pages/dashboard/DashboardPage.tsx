@@ -6,7 +6,8 @@ import { useConfirmWorkspaceChange } from "@/app/providers/DiscardGuard";
 import { ROUTES } from "@/app/routes";
 import { useI18n } from "@/shared/i18n";
 import { appErrorText, toAppError } from "@/shared/lib/errors";
-import { formatDateTime } from "@/shared/lib/format";
+import { formatDateTime, formatNumber } from "@/shared/lib/format";
+import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
@@ -16,9 +17,6 @@ import { Notice } from "@/shared/ui/Notice";
 import { useFeedback } from "@/shared/ui/Feedback";
 import { pickConfig } from "@/entities/engine/api/shell";
 import { configMissing } from "@/entities/engine/model/types";
-import { CoverageStrip } from "@/entities/stats/ui/CoverageStrip";
-import { ServiceCard } from "@/entities/stats/ui/ServiceCard";
-import { STATS_PROVIDERS } from "@/entities/stats/model/types";
 import {
   activePeriod,
   sameWindowParams,
@@ -26,7 +24,9 @@ import {
 } from "@/entities/window";
 import { RunStatus } from "@/shared/ui/RunStatus";
 import { WindowPicker } from "@/shared/ui/WindowPicker";
+import { DashboardProvidersTable } from "./DashboardProvidersTable";
 import { PropertiesPanel } from "./PropertiesPanel";
+import "./dashboard.css";
 
 export const DashboardPage = observer(function DashboardPage() {
   const { t, locale } = useI18n();
@@ -153,17 +153,43 @@ export const DashboardPage = observer(function DashboardPage() {
 
   const data = stats.data;
   const services = data?.services ?? [];
-  const serviceByProvider = new Map(
-    services.map((service) => [service.provider, service]),
-  );
   const warnings = [
     ...new Set([...(data?.warnings ?? []), ...stats.warnings]),
   ].filter((item) => typeof item === "string" && item.trim());
+  const coverageItems = data?.coverage
+    ? [
+        {
+          key: "configured",
+          label: t("dashboard.coverageConfigured"),
+          value: data.coverage.configured,
+          tone: "neutral",
+        },
+        {
+          key: "returned",
+          label: t("dashboard.coverageReturned"),
+          value: data.coverage.returned,
+          tone: "success",
+        },
+        {
+          key: "failed",
+          label: t("dashboard.coverageFailed"),
+          value: data.coverage.failed,
+          tone: data.coverage.failed > 0 ? "danger" : "neutral",
+        },
+        {
+          key: "missing",
+          label: t("dashboard.coverageMissing"),
+          value: data.coverage.missing,
+          tone: data.coverage.missing > 0 ? "warning" : "neutral",
+        },
+      ]
+    : [];
 
   return (
-    <section className="page">
-      <header className="page-header">
+    <section className="page dashboard-page">
+      <header className="page-header dashboard-header">
         <div>
+          <p className="eyebrow">{t("dashboard.eyebrow")}</p>
           <h1>{t("dashboard.title")}</h1>
           <p className="muted">{t("dashboard.subtitle")}</p>
         </div>
@@ -227,8 +253,8 @@ export const DashboardPage = observer(function DashboardPage() {
         </Notice>
       ) : null}
 
-      <Card>
-        <div className="card-header">
+      <Card className="dash-window-card">
+        <div className="dash-window-head">
           <div>
             <h2>{t("window.title")}</h2>
             <p className="muted small">{t("window.hint")}</p>
@@ -246,20 +272,24 @@ export const DashboardPage = observer(function DashboardPage() {
         />
       </Card>
 
-      <RunStatus
-        label={t("runStatus.statsLabel")}
-        running={stats.loading}
-        startedAt={stats.startedAt}
-        lastRun={stats.lastRun}
-      />
-      <RunStatus
-        label={t("runStatus.reportLabel")}
-        running={reports.loading}
-        startedAt={reports.startedAt}
-        lastRun={reports.lastRun}
-        cancelling={activeRun?.status === "cancelling"}
-        onCancel={activeRun ? () => void runs.cancel(activeRun.id) : undefined}
-      />
+      <div className="dash-run-strip">
+        <RunStatus
+          label={t("runStatus.statsLabel")}
+          running={stats.loading}
+          startedAt={stats.startedAt}
+          lastRun={stats.lastRun}
+        />
+        <RunStatus
+          label={t("runStatus.reportLabel")}
+          running={reports.loading}
+          startedAt={reports.startedAt}
+          lastRun={reports.lastRun}
+          cancelling={activeRun?.status === "cancelling"}
+          onCancel={
+            activeRun ? () => void runs.cancel(activeRun.id) : undefined
+          }
+        />
+      </div>
 
       {stats.error && !workspaceMissing ? (
         <Notice
@@ -279,10 +309,14 @@ export const DashboardPage = observer(function DashboardPage() {
         </Notice>
       ) : null}
 
-      {stats.loading && !data ? <Loading label={t("dashboard.loading")} /> : null}
+      {stats.loading && !data ? (
+        <Card className="dash-state-card">
+          <Loading label={t("dashboard.loading")} />
+        </Card>
+      ) : null}
 
       {!configPath && !engine.loading && !engine.offline ? (
-        <Card>
+        <Card className="dash-state-card">
           <EmptyState
             title={t("dashboard.noConfigTitle")}
             hint={t("dashboard.noConfigHint")}
@@ -291,7 +325,10 @@ export const DashboardPage = observer(function DashboardPage() {
                 <Link className="btn btn-primary" to={ROUTES.onboarding}>
                   {t("dashboard.createProject")}
                 </Link>
-                <Button variant="secondary" onClick={() => void chooseConfig()}>
+                <Button
+                  variant="secondary"
+                  onClick={() => void chooseConfig()}
+                >
                   {t("dashboard.chooseExisting")}
                 </Button>
                 <Link className="btn btn-secondary" to={ROUTES.settings}>
@@ -303,13 +340,20 @@ export const DashboardPage = observer(function DashboardPage() {
         </Card>
       ) : null}
 
-      {configPath && !data && !stats.loading && !stats.error && !engine.offline ? (
-        <Card>
+      {configPath &&
+      !data &&
+      !stats.loading &&
+      !stats.error &&
+      !engine.offline ? (
+        <Card className="dash-state-card">
           <EmptyState
             title={t("dashboard.emptyTitle")}
             hint={t("dashboard.emptyHint")}
             action={
-              <Button variant="primary" onClick={() => void stats.refresh(windowSettings.params)}>
+              <Button
+                variant="primary"
+                onClick={() => void stats.refresh(windowSettings.params)}
+              >
                 {t("actions.refreshStats")}
               </Button>
             }
@@ -319,77 +363,113 @@ export const DashboardPage = observer(function DashboardPage() {
 
       {data ? (
         <>
-          <Card>
-            <div className="card-header">
+          <section
+            className="dash-snapshot"
+            aria-labelledby="dashboard-snapshot-title"
+          >
+            <div className="dash-section-head">
               <div>
-                <h2>{t("dashboard.coverage")}</h2>
-                <p className="muted small">{t("dashboard.coverageHint")}</p>
+                <h2 id="dashboard-snapshot-title">
+                  {t("dashboard.snapshotTitle")}
+                </h2>
+                <p className="muted small">{t("dashboard.snapshotHint")}</p>
               </div>
-            </div>
-            <CoverageStrip coverage={data.coverage} />
-            <div className="report-facts dashboard-facts">
-              {data.period ? (
-                <span>
-                  {t("dashboard.period", {
-                    start: data.period.start,
-                    end: data.period.end,
-                  })}
-                </span>
-              ) : null}
-              {data.previous_period ? (
-                <span>
-                  {t("dashboard.previousPeriod", {
-                    start: data.previous_period.start,
-                    end: data.previous_period.end,
-                  })}
-                </span>
-              ) : null}
-              {data.generated_at ? (
-                <span>
-                  {t("dashboard.generatedAt", {
-                    value: formatDateTime(data.generated_at, locale),
-                  })}
-                </span>
+              {data.coverage ? (
+                <Badge
+                  tone={data.coverage.complete ? "success" : "warning"}
+                >
+                  {data.coverage.complete
+                    ? t("dashboard.coverageComplete")
+                    : t("dashboard.coverageIncomplete")}
+                </Badge>
               ) : null}
             </div>
-          </Card>
-
-          <section className="stack" aria-labelledby="dashboard-services-title">
-            <h2 id="dashboard-services-title">{t("dashboard.services")}</h2>
-            <div className="dashboard-services">
-              {STATS_PROVIDERS.map((provider) => (
-                <ServiceCard
-                  key={provider}
-                  provider={provider}
-                  service={serviceByProvider.get(provider)}
-                />
-              ))}
-            </div>
+            {data.coverage ? (
+              <div className="dash-kpi-grid">
+                {coverageItems.map((item) => (
+                  <div
+                    className={`dash-kpi dash-kpi-${item.tone}`}
+                    key={item.key}
+                  >
+                    <span className="dash-kpi-label">{item.label}</span>
+                    <strong className="dash-kpi-value">
+                      {formatNumber(item.value, locale)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="dash-inline-empty muted small">
+                {t("dashboard.snapshotEmpty")}
+              </p>
+            )}
+            {data.period || data.previous_period || data.generated_at ? (
+              <div className="report-facts dashboard-facts dash-meta">
+                {data.period ? (
+                  <span>
+                    {t("dashboard.period", {
+                      start: data.period.start,
+                      end: data.period.end,
+                    })}
+                  </span>
+                ) : null}
+                {data.previous_period ? (
+                  <span>
+                    {t("dashboard.previousPeriod", {
+                      start: data.previous_period.start,
+                      end: data.previous_period.end,
+                    })}
+                  </span>
+                ) : null}
+                {data.generated_at ? (
+                  <span>
+                    {t("dashboard.generatedAt", {
+                      value: formatDateTime(data.generated_at, locale),
+                    })}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </section>
 
-          {data.limitations?.length ? (
-            <Card>
-              <h4>{t("dashboard.limitations")}</h4>
-              <ul className="service-list">
-                {data.limitations.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </Card>
-          ) : (
-            <p className="muted small">{t("dashboard.noLimitations")}</p>
-          )}
+          <Card className="dash-providers-card">
+            <div className="dash-panel-head">
+              <div>
+                <h2>{t("dashboard.providersTitle")}</h2>
+                <p className="muted small">{t("dashboard.providersHint")}</p>
+              </div>
+            </div>
+            <DashboardProvidersTable services={services} />
+          </Card>
 
-          {warnings.length ? (
-            <Card>
-              <h4>{t("dashboard.warnings")}</h4>
-              <ul className="service-list">
-                {warnings.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+          <div
+            className={`dash-notes-grid${warnings.length ? "" : " dash-notes-grid-single"}`}
+          >
+            <Card className="dash-note-card">
+              <h3>{t("dashboard.limitations")}</h3>
+              {data.limitations?.length ? (
+                <ul className="service-list">
+                  {data.limitations.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small dash-note-empty">
+                  {t("dashboard.noLimitations")}
+                </p>
+              )}
             </Card>
-          ) : null}
+            {warnings.length ? (
+              <Card className="dash-note-card">
+                <h3>{t("dashboard.warnings")}</h3>
+                <ul className="service-list">
+                  {warnings.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
+          </div>
         </>
       ) : null}
 

@@ -1,3 +1,34 @@
+.portfolio-page .eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.portfolio-page h1 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.portfolio-page .portfolio-header p.muted {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.portfolio-page .pf-root-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.portfolio-page .pf-root-card .field {
+  gap: var(--space-1);
+}
+
 .portfolio-root-row {
   display: flex;
   flex-wrap: wrap;
@@ -10,65 +41,334 @@
   min-width: 0;
 }
 
-.portfolio-facts {
+.portfolio-page .pf-state-card {
+  border-style: dashed;
+  background: var(--inset);
+}
+
+.portfolio-page .pf-state-card .empty-state {
+  border: 0;
+  padding: var(--space-5);
+  background: transparent;
+}
+
+.portfolio-page .pf-summary,
+.portfolio-page .pf-sites-card {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.pf-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.pf-panel-head h2 {
+  margin: 0 0 2px;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+.pf-panel-head p {
+  margin: 0;
+}
+
+.pf-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
-.portfolio-fact {
+.pf-kpi {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pf-kpi-danger {
+  border-left-color: var(--danger-border);
+}
+
+.pf-kpi-label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pf-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.pf-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.pf-meta-root {
+  min-width: 0;
+}
+
+.pf-meta-root code {
+  color: var(--text-code);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.pf-sites-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.pf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--inset);
+}
+
+.pf-controls .field {
+  gap: var(--space-1);
+}
+
+.pf-controls .field:first-child {
+  flex: 1 1 240px;
+  max-width: 440px;
+}
+
+.pf-controls .field:nth-child(2) {
+  flex: 0 1 220px;
+}
+
+.pf-clear-filter {
+  align-self: flex-end;
+}
+
+.portfolio-page .pf-table {
+  table-layout: fixed;
+}
+
+.portfolio-page .pf-table th {
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+.portfolio-page .pf-table td {
+  padding: var(--space-3);
+  vertical-align: top;
+}
+
+.portfolio-page .pf-table .badge {
+  padding: 2px var(--space-2);
+}
+
+.portfolio-page .pf-table th:nth-child(1) {
+  width: 35%;
+}
+
+.portfolio-page .pf-table th:nth-child(2) {
+  width: 16%;
+}
+
+.portfolio-page .pf-table th:nth-child(3) {
+  width: 15%;
+}
+
+.portfolio-page .pf-table th:nth-child(4) {
+  width: 16%;
+}
+
+.portfolio-page .pf-table th:nth-child(5) {
+  width: 18%;
+}
+
+.portfolio-page .pf-table tbody tr[aria-current="true"] {
+  background: var(--accent-subtle);
+}
+
+.portfolio-page .pf-row-error td:first-child {
+  box-shadow: inset 3px 0 0 var(--danger-border);
+}
+
+.pf-site {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pf-site-name {
+  font-size: var(--text-md);
+  line-height: 1.35;
+}
+
+.pf-property {
+  color: var(--text-code);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
 
-.portfolio-fact strong {
-  font-size: var(--text-title);
-  line-height: 1.2;
-}
-
-.portfolio-filters {
-  align-items: flex-end;
-  margin-bottom: var(--space-4);
-}
-
-.portfolio-filters .field {
-  flex: 1 1 200px;
-  max-width: 320px;
-}
-
-.portfolio-table .portfolio-path {
+.pf-path {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.pf-activity {
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pf-issue-total {
+  font-size: var(--text-lg);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-issue-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.pf-site-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.pf-error-text {
+  color: var(--danger);
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
 
-.portfolio-site-meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
+.pf-filtered-empty {
+  padding-top: var(--space-1);
 }
 
-.portfolio-issues {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.pf-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
-.portfolio-site-error {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
+.portfolio-page .pf-note-card {
+  padding: var(--space-4) var(--space-5);
 }
 
-@media (max-width: 780px) {
-  .portfolio-filters .field {
+.portfolio-page .pf-note-card h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+@media (max-width: 1100px) {
+  .pf-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .portfolio-page .pf-table,
+  .portfolio-page .pf-table tbody,
+  .portfolio-page .pf-table tr,
+  .portfolio-page .pf-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .portfolio-page .pf-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .portfolio-page .pf-table tr {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .portfolio-page .pf-table td {
+    border: 0;
+    padding: var(--space-1) 0;
+  }
+
+  .portfolio-page .pf-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .portfolio-page .pf-table .pf-path {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .portfolio-page .pf-row-error td:first-child {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .pf-notes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pf-controls .field:first-child,
+  .pf-controls .field:nth-child(2) {
+    flex: 1 1 100%;
     max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .portfolio-page .pf-root-card,
+  .portfolio-page .pf-summary,
+  .portfolio-page .pf-sites-card,
+  .portfolio-page .pf-note-card {
+    padding: var(--space-4);
+  }
+
+  .pf-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -8,7 +8,6 @@ import {
   PORTFOLIO_SORT_DEFAULT,
   PORTFOLIO_SORTS,
   PortfolioStore,
-  PortfolioTable,
   filterPortfolioSites,
   isPortfolioSort,
   openPortfolioSite,
@@ -30,6 +29,7 @@ import { Loading } from "@/shared/ui/Loading";
 import { Notice } from "@/shared/ui/Notice";
 import { Select } from "@/shared/ui/Select";
 import { useFeedback } from "@/shared/ui/Feedback";
+import { PortfolioSitesTable } from "./PortfolioSitesTable";
 import "./portfolio.css";
 
 const SORT_LABEL_KEYS = {
@@ -65,6 +65,17 @@ export const PortfolioPage = observer(function PortfolioPage() {
   const warnings = [
     ...new Set(store.warnings.filter((item) => item.trim() !== "")),
   ];
+  const criticalRows = store.sites.filter(
+    (site) => site.issues.critical !== null,
+  );
+  const criticalTotal =
+    criticalRows.length > 0
+      ? criticalRows.reduce(
+          (sum, site) => sum + (site.issues.critical ?? 0),
+          0,
+        )
+      : null;
+  const criticalUnknown = store.sites.length - criticalRows.length;
 
   useEffect(() => {
     // A remembered root is scanned once the shell reports a usable engine; the
@@ -113,8 +124,9 @@ export const PortfolioPage = observer(function PortfolioPage() {
 
   return (
     <section className="page portfolio-page">
-      <header className="page-header">
+      <header className="page-header portfolio-header">
         <div>
+          <p className="eyebrow">{t("portfolio.eyebrow")}</p>
           <h1>{t("portfolio.title")}</h1>
           <p className="muted">{t("portfolio.subtitle")}</p>
         </div>
@@ -144,7 +156,7 @@ export const PortfolioPage = observer(function PortfolioPage() {
         </Notice>
       ) : null}
 
-      <Card>
+      <Card className="pf-root-card">
         <Field
           id="portfolio-root"
           label={t("portfolio.rootLabel")}
@@ -198,7 +210,7 @@ export const PortfolioPage = observer(function PortfolioPage() {
       ) : null}
 
       {!hasRoot && !store.loading ? (
-        <Card>
+        <Card className="pf-state-card">
           <EmptyState
             title={t("portfolio.noRootTitle")}
             hint={t("portfolio.noRootHint")}
@@ -217,11 +229,13 @@ export const PortfolioPage = observer(function PortfolioPage() {
       ) : null}
 
       {hasRoot && store.loading && !store.hasSites ? (
-        <Loading label={t("portfolio.loading")} />
+        <Card className="pf-state-card">
+          <Loading label={t("portfolio.loading")} />
+        </Card>
       ) : null}
 
       {hasRoot && ready && !store.hasSites ? (
-        <Card>
+        <Card className="pf-state-card">
           <EmptyState
             title={t("portfolio.emptyTitle")}
             hint={t("portfolio.emptyHint")}
@@ -241,10 +255,12 @@ export const PortfolioPage = observer(function PortfolioPage() {
 
       {store.hasSites ? (
         <>
-          <Card>
-            <div className="card-header">
+          <Card className="pf-summary">
+            <div className="pf-panel-head">
               <div>
-                <h2>{t("portfolio.summaryTitle")}</h2>
+                <h2 id="portfolio-summary-title">
+                  {t("portfolio.summaryTitle")}
+                </h2>
                 <p className="muted small">{t("portfolio.summaryHint")}</p>
               </div>
               <div className="badge-row">
@@ -264,18 +280,28 @@ export const PortfolioPage = observer(function PortfolioPage() {
               </div>
             </div>
 
-            <div className="portfolio-facts">
-              <div className="portfolio-fact">
-                <span className="muted small">{t("portfolio.root")}</span>
-                <code>{root}</code>
+            <div className="pf-kpi-grid">
+              <div className="pf-kpi">
+                <span className="pf-kpi-label">{t("portfolio.siteCount")}</span>
+                <strong className="pf-kpi-value">
+                  {formatNumber(store.sites.length, locale)}
+                </strong>
+                {store.total !== store.sites.length ? (
+                  <span className="muted small">
+                    {t("portfolio.sitesShown", {
+                      shown: store.sites.length,
+                      total: store.total,
+                    })}
+                  </span>
+                ) : null}
               </div>
-              <div className="portfolio-fact">
-                <span className="muted small">{t("portfolio.siteCount")}</span>
-                <strong>{formatNumber(store.sites.length, locale)}</strong>
-              </div>
-              <div className="portfolio-fact">
-                <span className="muted small">{t("portfolio.issueCount")}</span>
-                <strong>{formatNumber(store.issueTotal, locale)}</strong>
+              <div className="pf-kpi">
+                <span className="pf-kpi-label">
+                  {t("portfolio.issueCount")}
+                </span>
+                <strong className="pf-kpi-value">
+                  {formatNumber(store.issueTotal, locale)}
+                </strong>
                 {store.issueUnknownCount > 0 ? (
                   <span className="muted small">
                     {t("portfolio.issueUnknown", {
@@ -284,44 +310,80 @@ export const PortfolioPage = observer(function PortfolioPage() {
                   </span>
                 ) : null}
               </div>
-              <div className="portfolio-fact">
-                <span className="muted small">{t("portfolio.errorCount")}</span>
-                <strong>{formatNumber(store.errorCount, locale)}</strong>
-              </div>
-              {store.lastLoadedAt ? (
-                <div className="portfolio-fact">
+              <div
+                className={`pf-kpi${criticalTotal && criticalTotal > 0 ? " pf-kpi-danger" : ""}`}
+              >
+                <span className="pf-kpi-label">
+                  {t("portfolio.criticalCount")}
+                </span>
+                <strong className="pf-kpi-value">
+                  {criticalTotal === null
+                    ? "—"
+                    : formatNumber(criticalTotal, locale)}
+                </strong>
+                {criticalUnknown > 0 ? (
                   <span className="muted small">
-                    {t("portfolio.lastLoaded")}
+                    {t("portfolio.criticalUnknown", {
+                      count: criticalUnknown,
+                    })}
                   </span>
-                  <strong>
-                    {formatDateTime(store.lastLoadedAt, locale)}
-                  </strong>
-                </div>
+                ) : null}
+              </div>
+              <div
+                className={`pf-kpi${store.errorCount > 0 ? " pf-kpi-danger" : ""}`}
+              >
+                <span className="pf-kpi-label">
+                  {t("portfolio.errorCount")}
+                </span>
+                <strong className="pf-kpi-value">
+                  {formatNumber(store.errorCount, locale)}
+                </strong>
+              </div>
+            </div>
+
+            <div className="pf-meta-row">
+              <span className="pf-meta-root">
+                <span className="muted">{t("portfolio.root")}:</span>{" "}
+                <code>{root}</code>
+              </span>
+              {store.lastLoadedAt ? (
+                <span>
+                  <span className="muted">{t("portfolio.lastLoaded")}:</span>{" "}
+                  {formatDateTime(store.lastLoadedAt, locale)}
+                </span>
               ) : null}
             </div>
           </Card>
 
-          <Card>
-            <div className="card-header">
+          <Card
+            className="pf-sites-card"
+            aria-busy={store.loading || undefined}
+          >
+            <div className="pf-panel-head">
               <div>
                 <h2>{t("portfolio.sitesTitle")}</h2>
                 <p className="muted small">{t("portfolio.sitesHint")}</p>
               </div>
-              <p className="muted small">
-                {t("portfolio.sitesShown", {
-                  shown: visibleSites.length,
-                  total: store.sites.length,
-                })}
-              </p>
+              <div className="pf-sites-meta">
+                {store.loading ? (
+                  <span className="muted small" role="status">
+                    {t("portfolio.refreshing")}
+                  </span>
+                ) : null}
+                <span className="muted small">
+                  {t("portfolio.sitesShown", {
+                    shown: visibleSites.length,
+                    total: store.sites.length,
+                  })}
+                </span>
+              </div>
             </div>
 
-            <div className="form-grid portfolio-filters">
-              <Field
-                id="portfolio-filter"
-                label={t("portfolio.filterLabel")}
-              >
+            <div className="pf-controls">
+              <Field id="portfolio-filter" label={t("portfolio.filterLabel")}>
                 <Input
                   id="portfolio-filter"
+                  type="search"
                   value={query}
                   placeholder={t("portfolio.filterPlaceholder")}
                   onChange={(event) => setQuery(event.target.value)}
@@ -345,48 +407,62 @@ export const PortfolioPage = observer(function PortfolioPage() {
                   ))}
                 </Select>
               </Field>
+              {query ? (
+                <Button
+                  variant="ghost"
+                  className="pf-clear-filter"
+                  onClick={() => setQuery("")}
+                >
+                  {t("portfolio.filterReset")}
+                </Button>
+              ) : null}
             </div>
 
             {visibleSites.length ? (
-              <PortfolioTable
+              <PortfolioSitesTable
                 sites={visibleSites}
                 activePath={engine.status?.configPath ?? null}
                 busyPath={workspace.activatingPath}
                 onOpen={(site) => void openSite(site)}
               />
             ) : (
-              <EmptyState
-                title={t("portfolio.filteredEmptyTitle")}
-                hint={t("portfolio.filteredEmptyHint")}
-                action={
-                  <Button variant="secondary" onClick={() => setQuery("")}>
-                    {t("portfolio.filterReset")}
-                  </Button>
-                }
-              />
+              <div className="pf-filtered-empty">
+                <EmptyState
+                  title={t("portfolio.filteredEmptyTitle")}
+                  hint={t("portfolio.filteredEmptyHint")}
+                  action={
+                    <Button variant="secondary" onClick={() => setQuery("")}>
+                      {t("portfolio.filterReset")}
+                    </Button>
+                  }
+                />
+              </div>
             )}
           </Card>
 
-          {store.limitations.length ? (
-            <Card>
-              <h3>{t("portfolio.limitations")}</h3>
-              <ul className="report-notes">
-                {store.limitations.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </Card>
-          ) : null}
-
-          {warnings.length ? (
-            <Card>
-              <h3>{t("portfolio.warnings")}</h3>
-              <ul className="report-notes">
-                {warnings.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </Card>
+          {store.limitations.length || warnings.length ? (
+            <div className="pf-notes-grid">
+              {store.limitations.length ? (
+                <Card className="pf-note-card">
+                  <h3>{t("portfolio.limitations")}</h3>
+                  <ul className="report-notes">
+                    {store.limitations.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
+              {warnings.length ? (
+                <Card className="pf-note-card">
+                  <h3>{t("portfolio.warnings")}</h3>
+                  <ul className="report-notes">
+                    {warnings.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
+            </div>
           ) : null}
         </>
       ) : null}
