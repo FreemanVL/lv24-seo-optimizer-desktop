@@ -1,0 +1,59 @@
+//! Temporary local isolated Windows release update smoke.
+#![cfg(windows)]
+
+use serde_json::Value;
+use std::time::Duration;
+use std::{env, fs, path::PathBuf};
+use tauri::test::{mock_builder, mock_context, noop_assets};
+use tauri_plugin_updater::UpdaterExt;
+
+#[test]
+#[ignore = "local isolated release update smoke only"]
+fn local_isolated_release_update_smoke() {
+    let exe = PathBuf::from(env::var("LV24_SMOKE_INSTALLED_EXE").unwrap());
+    let saved = PathBuf::from(env::var("LV24_SMOKE_SAVED_EXE").unwrap());
+    assert!(exe.is_absolute() && exe.is_file(), "installed baseline exe missing");
+    let source: Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    let config = source["plugins"]["updater"].clone();
+    assert_eq!(config["requireSignedVersion"], true);
+    let mut context = mock_context(noop_assets());
+    context.package_info_mut().version = "0.10.0".parse().unwrap();
+    context.config_mut().plugins.0.insert("updater".into(), config);
+    let app = mock_builder()
+        .plugin(
+            tauri_plugin_updater::Builder::new()
+                .target("windows-x86_64")
+                .build(),
+        )
+        .build(context)
+        .unwrap();
+    let updater = app
+        .updater_builder()
+        .executable_path(&exe)
+        .timeout(Duration::from_secs(240))
+        .restart_after_install(false)
+        .build()
+        .unwrap();
+    tauri::async_runtime::block_on(async {
+        let update = updater
+            .check()
+            .await
+            .unwrap()
+            .expect("expected 0.11.0 update from public endpoint");
+        println!("SMOKE_CHECK version={} current={}", update.version, update.current_version);
+        assert_eq!(update.version.to_string(), "0.11.0");
+        let bytes = update.download(|_, _| {}, || {}).await.unwrap();
+        println!("SMOKE_DOWNLOAD bytes={}", bytes.len());
+        fs::write(&saved, &bytes).unwrap();
+        update.verify(&bytes).unwrap();
+        println!("SMOKE_VERIFY production_signature_valid");
+        let mut tampered = bytes.clone();
+        let last = tampered.len() - 1;
+        tampered[last] ^= 0x01;
+        assert!(update.verify(&tampered).is_err());
+        println!("SMOKE_TAMPER rejected");
+        // Executes the real verified NSIS installer with the production config.
+        update.install(&bytes).unwrap();
+        panic!("Windows updater unexpectedly returned after launching installer");
+    });
+}

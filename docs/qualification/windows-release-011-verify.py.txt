@@ -1,0 +1,275 @@
+"""Verify the published LV24 SEO Optimizer Desktop release from public files.
+
+Usage: python verify_desktop_release.py <version> <tag_sha> <release_run_id> <desktop_repo> <functional_source_sha>
+Public network + gh CLI only; no private keys or credentials are read/printed.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+VERSION = sys.argv[1]
+TAG_SHA = sys.argv[2]
+RUN_ID = sys.argv[3]
+REPO_DIR = Path(sys.argv[4])
+FUNCTIONAL_SHA = sys.argv[5]
+TAG = f"v{VERSION}"
+REPO = "LevapVeeskela/lv24-seo-optimizer-desktop"
+EXPECTED_PLATFORMS = {
+    "windows-x86_64",
+    "linux-x86_64",
+    "darwin-aarch64",
+    "darwin-x86_64",
+    "windows-x86_64-nsis",
+    "linux-x86_64-appimage",
+    "linux-x86_64-deb",
+    "linux-x86_64-rpm",
+    "darwin-aarch64-app",
+    "darwin-x86_64-app",
+}
+FUNCTIONAL_PREFIXES = (
+    "src/",
+    "src-tauri/",
+    "contracts/",
+    "package.json",
+    "package-lock.json",
+    "scripts/cli-checksums.json",
+)
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def gh_json(*args: str):
+    return json.loads(subprocess.check_output(["gh", *args], text=True))
+
+
+def get_public_headers(url: str) -> tuple[int, dict[str, str]]:
+    """Fetch only 1 byte from a public URL and return final status + headers."""
+    raw = subprocess.check_output(
+        ["curl.exe", "-sS", "-L", "--max-time", "120", "-r", "0-0", "-D", "-", "-o", "NUL", url]
+    )
+    blocks = [b for b in raw.replace(b"\r\n", b"\n").split(b"\n\n") if b.strip().startswith(b"HTTP/")]
+    assert blocks, raw[:200]
+    head = blocks[-1].split(b"\n")
+    status = int(head[0].decode("latin1").split()[1])
+    parsed = {}
+    for line in head[1:]:
+        if b":" in line:
+            key, value = line.split(b":", 1)
+            parsed[key.decode("latin1").strip().lower()] = value.decode("latin1").strip()
+    return status, parsed
+
+
+def verify_minisign(pubkey: str, sig_text: str, payload: Path, expected_version: str) -> None:
+    decode = base64.b64decode
+    sig_lines = decode(sig_text.strip()).splitlines()
+    assert len(sig_lines) >= 4, f"unexpected minisign signature lines: {len(sig_lines)}"
+    raw = decode(sig_lines[1])
+    comment = sig_lines[2].removeprefix(b"trusted comment: ")
+    global_sig = decode(sig_lines[3])
+    pub = decode(decode(pubkey).splitlines()[1])
+    assert len(pub) == 42 and len(raw) == 74, (len(pub), len(raw))
+    assert raw[:2] in (b"ED", b"Ed"), raw[:2]
+    assert raw[2:10] == pub[2:10], "signature key id mismatch"
+    assert f"version:{expected_version}".encode() in comment.split(b"\t"), comment
+    assert b"file:" in comment, comment
+    key = Ed25519PublicKey.from_public_bytes(pub[10:])
+    data = payload.read_bytes()
+    key.verify(raw[10:], hashlib.blake2b(data).digest())
+    key.verify(global_sig, raw[10:] + comment)
+    # Negative tamper checks: payload mutation and version-comment mutation must fail.
+    for sig, msg in (
+        (raw[10:], hashlib.blake2b(data + b"X").digest()),
+        (global_sig, raw[10:] + comment.replace(f"version:{expected_version}".encode(), b"version:0.10.1")),
+    ):
+        try:
+            key.verify(sig, msg)
+        except InvalidSignature:
+            pass
+        else:
+            raise AssertionError(f"tamper accepted for {payload.name}")
+
+
+def main() -> None:
+    # Run and release metadata.
+    run = gh_json("run", "view", RUN_ID, "-R", REPO, "--json", "status,conclusion,headSha,event,url,jobs")
+    assert run["status"] == "completed" and run["conclusion"] == "success", (run["status"], run["conclusion"])
+    assert run["headSha"] == TAG_SHA, (run["headSha"], TAG_SHA)
+    jobs = {j["name"]: j["conclusion"] for j in run["jobs"]}
+    for name in ("Release preflight", "Owner-gated release"):
+        assert jobs.get(name) == "success", (name, jobs.get(name))
+    for name in ("Build windows-x64", "Build linux-x64", "Build macos-arm64", "Build macos-x64"):
+        assert jobs.get(name) == "success", (name, jobs.get(name))
+
+    release = gh_json(
+        "release", "view", TAG, "-R", REPO,
+        "--json", "tagName,name,isDraft,isPrerelease,publishedAt,url,assets,targetCommitish,body",
+    )
+    assert release["isDraft"] is False and release["isPrerelease"] is False
+    assert release["tagName"] == TAG
+    tag_api = gh_json("api", f"repos/{REPO}/commits/{TAG}")
+    assert tag_api["sha"] == TAG_SHA, (tag_api["sha"], TAG_SHA)
+
+    # Fetch and resolve the public tag locally; prove functional source equality.
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "fetch", "origin", f"refs/tags/{TAG}:refs/tags/{TAG}", "--force"], stdout=subprocess.DEVNULL)
+    resolved = subprocess.check_output(["git", "-C", str(REPO_DIR), "rev-parse", f"{TAG}^{{commit}}"], text=True).strip()
+    assert resolved == TAG_SHA, (resolved, TAG_SHA)
+    changed = subprocess.check_output(
+        ["git", "-C", str(REPO_DIR), "diff", "--name-only", FUNCTIONAL_SHA, TAG_SHA], text=True
+    ).splitlines()
+    functional_changed = [p for p in changed if any(p == x or p.startswith(x) for x in FUNCTIONAL_PREFIXES)]
+    assert not functional_changed, functional_changed
+
+    # Public release assets.
+    with tempfile.TemporaryDirectory(prefix="lv24-desktop-verify-") as tmp:
+        root = Path(tmp)
+        out = root / "published"
+        out.mkdir()
+        subprocess.check_call(["gh", "release", "download", TAG, "-R", REPO, "-D", str(out)])
+        public_names = sorted(p.name for p in out.iterdir() if p.is_file())
+        sums_path = out / "SHA256SUMS.txt"
+        assert sums_path.is_file(), "SHA256SUMS.txt missing"
+        sums = {}
+        for line in sums_path.read_text(encoding="utf-8").strip().splitlines():
+            digest, name = line.split("  ", 1)
+            assert re.fullmatch(r"[a-f0-9]{64}", digest), digest
+            sums[name] = digest
+        assert len(sums) == len(set(sums)), "duplicate entries in SHA256SUMS.txt"
+        expected_names = sorted(set(sums) | {"SHA256SUMS.txt"})
+        assert public_names == expected_names, (public_names, expected_names)
+
+        remote_assets = {a["name"]: a for a in release["assets"]}
+        assert sorted(remote_assets) == expected_names, (sorted(remote_assets), expected_names)
+
+        # Allowlist/name checks for all shipped installer/portable/updater files.
+        expected_17_counts = {
+            r"-setup\.exe$": 1,
+            r"-setup\.exe\.sig$": 1,
+            r"-portable\.zip$": 1,
+            r"-portable\.zip\.sha256$": 1,
+            r"\.AppImage$": 1,
+            r"\.AppImage\.sig$": 1,
+            r"\.deb$": 1,
+            r"\.deb\.sig$": 1,
+            r"\.rpm$": 1,
+            r"\.rpm\.sig$": 1,
+            r"_aarch64\.dmg$": 1,
+            r"_x64\.dmg$": 1,
+            r"_aarch64\.app\.tar\.gz$": 1,
+            r"_aarch64\.app\.tar\.gz\.sig$": 1,
+            r"_x64\.app\.tar\.gz$": 1,
+            r"_x64\.app\.tar\.gz\.sig$": 1,
+            r"^latest\.json$": 1,
+        }
+        for pattern, count in expected_17_counts.items():
+            found = [n for n in public_names if re.search(pattern, n)]
+            assert len(found) == count, (pattern, found)
+        assert all(not re.search(r"\s", n) for n in public_names)
+
+        # SHA256 actual files against SHA256SUMS and public URLs.
+        for name in public_names:
+            path = out / name
+            local = sha256(path)
+            if name in sums:
+                assert local == sums[name], (name, local, sums[name])
+            status, headers = get_public_headers(
+                f"https://github.com/{REPO}/releases/download/{TAG}/{name}"
+            )
+            assert status in (200, 206), (name, status)
+            content_range = headers.get("Content-Range") or headers.get("content-range") or ""
+            if content_range and "/" in content_range:
+                assert int(content_range.rsplit("/", 1)[1]) == path.stat().st_size, (name, content_range, path.stat().st_size)
+
+        # Portable sidecar matches its ZIP.
+        (portable,) = [out / n for n in public_names if n.endswith("-portable.zip")]
+        text = (out / (portable.name + ".sha256")).read_text(encoding="utf-8").split()[0].lower()
+        assert text == sha256(portable)
+
+        # latest.json schema + platform/alias checks.
+        subprocess.check_call(
+            ["node", str(REPO_DIR / "scripts" / "validate-latest-json.mjs"), "--file", str(out / "latest.json")],
+            stdout=subprocess.DEVNULL,
+        )
+        latest = json.loads((out / "latest.json").read_text(encoding="utf-8"))
+        assert latest["version"] == VERSION
+        platforms = latest["platforms"]
+        assert set(platforms) == EXPECTED_PLATFORMS, (sorted(platforms), sorted(EXPECTED_PLATFORMS))
+        prefix = f"https://github.com/{REPO}/releases/download/{TAG}/"
+        alias_pairs = [
+            ("windows-x86_64-nsis", "windows-x86_64"),
+            ("linux-x86_64-appimage", "linux-x86_64"),
+            ("darwin-aarch64-app", "darwin-aarch64"),
+            ("darwin-x86_64-app", "darwin-x86_64"),
+        ]
+        for alias, generic in alias_pairs:
+            assert platforms[alias] == platforms[generic], (alias, generic)
+        assert platforms["windows-x86_64"]["url"].endswith("-setup.exe")
+        assert platforms["linux-x86_64"]["url"].endswith(".AppImage")
+        assert platforms["linux-x86_64-deb"]["url"].endswith(".deb")
+        assert platforms["linux-x86_64-rpm"]["url"].endswith(".rpm")
+        assert platforms["darwin-aarch64"]["url"].endswith("_aarch64.app.tar.gz")
+        assert platforms["darwin-x86_64"]["url"].endswith("_x64.app.tar.gz")
+
+        config = json.loads((REPO_DIR / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+        pubkey = config["plugins"]["updater"]["pubkey"]
+        assert config["plugins"]["updater"].get("requireSignedVersion") is True
+        signed_assets = []
+        for key, entry in platforms.items():
+            assert entry["url"].startswith(prefix), (key, entry["url"])
+            name = entry["url"][len(prefix):]
+            assert name in sums, (key, name)
+            sig_text = (out / (name + ".sig")).read_text(encoding="utf-8").strip()
+            assert entry["signature"] == sig_text, key
+            if name not in signed_assets:
+                verify_minisign(pubkey, sig_text, out / name, VERSION)
+                signed_assets.append(name)
+
+        # Compare every shipped build artifact with the exact workflow run artifacts.
+        artifacts_dir = root / "artifacts"
+        subprocess.check_call(
+            ["gh", "run", "download", RUN_ID, "-R", REPO, "--pattern", "desktop-*", "--dir", str(artifacts_dir)]
+        )
+        run_files = {p.name: p for p in artifacts_dir.rglob("*") if p.is_file()}
+        for name in public_names:
+            if name in ("latest.json", "SHA256SUMS.txt"):
+                continue
+            assert name in run_files, f"published asset not in run artifacts: {name}"
+            assert sha256(out / name) == sha256(run_files[name]), f"published bytes differ from run artifact: {name}"
+
+        result = {
+            "ok": True,
+            "version": VERSION,
+            "tag": TAG,
+            "tag_sha": TAG_SHA,
+            "functional_source_sha": FUNCTIONAL_SHA,
+            "functional_paths_unchanged": True,
+            "changed_nonfunctional": changed,
+            "run": {"id": int(RUN_ID), "url": run["url"], "jobs": jobs},
+            "github_release": {"url": release["url"], "published_at": release["publishedAt"]},
+            "assets": {n: sha256(out / n) for n in public_names},
+            "sums_entries": len(sums),
+            "latest_platforms": sorted(platforms),
+            "signed_assets_verified": signed_assets,
+            "tamper_checks": "rejected_for_each_signed_asset",
+        }
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
