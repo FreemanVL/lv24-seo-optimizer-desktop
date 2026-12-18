@@ -15,8 +15,8 @@
   secrets, path approvals, CSP and update trust.
 - [Release runbook](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/release.md):
   versioning, CI gates, manual release, assets and rollback.
-- [Current release 0.10.0](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.10.0.md):
-  bundled engine 0.18.0 and known limits (0.9.9 bundled 0.15.3). Source candidate 0.11.0 (UX overhaul) requires engine 0.18.2.
+- [Current release 0.11.0](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.11.0.md):
+  bundled engine 0.18.2, UX overhaul and known limits (0.10.0 bundled 0.18.0; 0.9.9 bundled 0.15.3).
 - [Documentation portal](https://seo.lv24.by/desktop/): desktop overview in English, Russian and Chinese.
 - [Agent entry](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/AGENTS.md):
   commands, invariants, contract-drift rule, version checklist.
@@ -30,4 +30,4 @@
   12 tools, 3 resources, 3 prompts.
 
 
-Source candidate recovery contract: engine 0.18.2 (schema 17) for Desktop 0.11.0. Published Desktop 0.10.0 bundles engine 0.18.0; previous 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.0.md for candidate notes and docs/releases/0.10.0.md for released features.
+Current recovery contract: Desktop 0.11.0 bundles engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.0.md for released features and docs/releases/0.10.0.md for the previous release.

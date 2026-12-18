@@ -1,7 +1,7 @@
 # Security model
 
-Status: **security contract for `0.10.0` (current release, 2026-12-16; `0.9.9` is the previous
-published line).** Source candidate `0.11.0` pins `lv24-seo 0.18.2` and is not yet published. The Rust bridge and screens are implemented in this repository. This page states the
+Status: **security contract for `0.11.0` (current release, 2026-12-18; `0.10.0` is the previous
+published line).** Release `0.11.0` pins `lv24-seo 0.18.2`. The Rust bridge and screens are implemented in this repository. This page states the
 controls the implementation must enforce and the residual risks accepted for the pre-1.0 line; where a
 control is future work, the text says so.
 `0.8.0` adds the gated `bing_submit` command (engine `0.10.0`) with the same write secret and
@@ -17,7 +17,7 @@ the read-only Indexing automation card is implemented in `0.9.2` and requires en
 Connect card shows engine `0.14.0` OAuth readiness in `0.9.3` and never renders a token. `0.9.4`
 bundles engine `0.14.1`, which registers Windows scheduled jobs through a hidden `.vbs` launcher
 (`wscript.exe //B //Nologo`), so no console window appears; the launcher contains no secret.
-Published `0.10.0` bundles engine `0.18.0` (SQLite schema 17) and keeps the existing gated write paths, read-only diagnostics and local evidence views; source candidate `0.11.0` pins `0.18.2` with the same surface and adds CPU-only isolated replay flags/strict replay validation. The `0.11.0` UX overhaul is webview-only (command palette, manual System/Light/Dark theme stored in `localStorage`, lazy local RU/ZH locale chunks): it adds no bridge command, capability, remote asset, telemetry or server call. `0.9.9` bundled engine `0.15.3`, whose crawl fixes keep the security-header, TLS, Schema.org and accessibility rules read-only (TLS facts are read before the body is consumed; CJK ideographs count as words). The weekly report-email restyle is presentation-only. No crawl rule writes provider or local state.
+Published `0.11.0` bundles engine `0.18.2` (SQLite schema 17) and keeps the existing gated write paths, read-only diagnostics and local evidence views, adding CPU-only isolated replay flags/strict replay validation. The `0.11.0` UX overhaul is webview-only (command palette, manual System/Light/Dark theme stored in `localStorage`, lazy local RU/ZH locale chunks): it adds no bridge command, capability, remote asset, telemetry or server call. Previous `0.10.0` bundled `0.18.0` with the same surface; `0.9.9` bundled engine `0.15.3`, whose crawl fixes keep the security-header, TLS, Schema.org and accessibility rules read-only (TLS facts are read before the body is consumed; CJK ideographs count as words). The weekly report-email restyle is presentation-only. No crawl rule writes provider or local state.
 `0.7.0` added the gated `sitemap_submit` and `indexnow_submit` commands (engine `0.9.0`), one
 external-URL allow-list for `open_bing_sitescan`, and a per-session in-memory write secret.
 `0.6.0` added exact-process cancellation for the six long local jobs (`run_cancel`) and made

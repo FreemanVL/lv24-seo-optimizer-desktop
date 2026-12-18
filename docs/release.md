@@ -10,25 +10,25 @@ its checksums, its updater signatures or its engine version does not ship.
 
 ## 1. Release state
 
-`0.2.0` was the first multi-platform release; `0.10.0` is the latest published release (2026-12-16),
-`0.9.9` (2026-11-20) is the previous line and `0.9.8` is the line before that. `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
-`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the `0.11.0` source candidate (UX overhaul). `0.11.0` has not been released:
+`0.2.0` was the first multi-platform release; `0.11.0` is the latest published release (2026-12-18),
+`0.10.0` (2026-12-16) is the previous line and `0.9.9` (2026-11-20) is the line before that. `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
+`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the published `0.11.0` release (UX overhaul):
 
 - **Windows x64:** unsigned NSIS installer, signed updater `.exe`, portable ZIP.
 - **Linux x64:** AppImage (signed updater), deb and rpm (manual-only).
 - **macOS arm64/x64:** DMG plus signed `.app.tar.gz` updater archives.
 - **Common:** `latest.json` and `SHA256SUMS.txt`.
 
-Release notes: [`docs/releases/0.10.0.md`](releases/0.10.0.md) for the current published release,
-[`docs/releases/0.11.0.md`](releases/0.11.0.md) for the source candidate,
-[`docs/releases/0.9.9.md`](releases/0.9.9.md) for the previous line and
+Release notes: [`docs/releases/0.11.0.md`](releases/0.11.0.md) for the current published release,
+[`docs/releases/0.10.0.md`](releases/0.10.0.md) for the previous line,
+[`docs/releases/0.9.9.md`](releases/0.9.9.md) for the line before that and
 [`docs/releases/0.9.8.md`](releases/0.9.8.md) for the one before that.
 
 Auto-update is enabled for Windows NSIS, macOS `.app` and Linux AppImage. deb, rpm, MSI and the
 portable ZIP are manual-only; the UI disables in-app installation for those bundle types and links
-to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.10.0`) manually once.
+to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.11.0`) manually once.
 
-Release preconditions (for the 0.11.0 source candidate; published release remains 0.10.0):
+Release preconditions (for the 0.11.0 release):
 
 - `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` all say `0.11.0`.
 - `scripts/cli-checksums.json` says `0.18.2` and the workflow runs with `engine_version=0.18.2`.
@@ -160,8 +160,8 @@ match the pin before uploading.
 
 ### Engine compatibility
 
-- A release build bundles the exact pinned engine version. The `0.11.0` source candidate bundles
-  `lv24-seo 0.18.2`; published `0.10.0` bundles `0.18.0`; previous `0.9.9` bundles `lv24-seo 0.15.3`.
+- A release build bundles the exact pinned engine version. The `0.11.0` release bundles
+  `lv24-seo 0.18.2`; previous `0.10.0` bundles `0.18.0`; `0.9.9` bundles `lv24-seo 0.15.3`.
 - The shell accepts an engine whose version is at least `MIN_ENGINE_VERSION` and marks an older one
   incompatible with a notice. It does not silently migrate commands to an older engine. The current
   source gates at `0.18.2`.
@@ -177,14 +177,14 @@ Trigger: **Actions → Desktop build → Run workflow**. It has no push, pull-re
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `engine_version` | string | `0.18.2` for the 0.11.0 source candidate | exact `lv24-seo` version bundled in the sidecar |
+| `engine_version` | string | `0.18.2` for the 0.11.0 release | exact `lv24-seo` version bundled in the sidecar |
 | `signed` | boolean | `false` | request OS signing/notarization; requires paid certificates that this project does not buy |
 | `publish` | boolean | `false` | create a GitHub release after every matrix build passes |
 | `tag` | string | empty | `vX.Y.Z` release tag; required when `publish=true` |
 
 The `engine_version` input must equal `scripts/cli-checksums.json`; the release gate rejects the
 manifest mismatch. The workflow input default and the pin name the same version and are bumped
-together in the release commit (`0.18.2` for the `0.11.0` source candidate). A different value is allowed for a
+together in the release commit (`0.18.2` for the `0.11.0` release). A different value is allowed for a
 rebuild only when `scripts/cli-checksums.json` is updated in the same commit.
 
 ### Matrix
@@ -342,7 +342,7 @@ release build**:
 ```
 
 The values above illustrate the shape; the committed file is authoritative. For the `0.11.0`
-candidate, all four targets in the committed `0.18.2` pin have `null` SHA-256 and size until each
+release, all four targets in the committed `0.18.2` pin have `null` SHA-256 and size until each
 target is rebuilt and reviewed on a matching host; a pin from an older engine does not carry over
 because the executable changes with the engine. `null` means “not pinned yet”. After a verified local
 build, compute the hash and commit the 64-hex value plus size in a focused PR
@@ -396,7 +396,7 @@ fails `npm test` when an artifact is added to one consumer but not the others.
 
 Asset names are normalized before checksums: GitHub replaces spaces with dots. The staging and
 release scripts reject characters GitHub may rewrite and refuse duplicate basenames. The published
-Windows asset is therefore `LV24.SEO.Optimizer_0.10.0_x64-setup.exe`, not the spaced build output.
+Windows asset is therefore `LV24.SEO.Optimizer_0.11.0_x64-setup.exe`, not the spaced build output.
 
 ## 6. Updater signing and `latest.json`
 
