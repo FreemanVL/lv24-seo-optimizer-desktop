@@ -30,6 +30,46 @@ Function Lv24CheckDeletable
   StrCpy $R7 0
 FunctionEnd
 
+Function Lv24CheckSafeDir
+  ; Input: $R6 path. Output: $R9 = 0 safe directory, 1 missing, 2 unsafe.
+  System::Call 'kernel32::GetFileAttributesW(w "$R6") i.r0'
+  ${If} $0 = -1
+    StrCpy $R9 1
+    Return
+  ${EndIf}
+  IntOp $R8 $0 & 0x400
+  ${If} $R8 <> 0
+    StrCpy $R9 2
+    Return
+  ${EndIf}
+  IntOp $R8 $0 & 0x10
+  ${If} $R8 = 0
+    StrCpy $R9 2
+    Return
+  ${EndIf}
+  StrCpy $R9 0
+FunctionEnd
+
+Function Lv24CheckSafeFile
+  ; Input: $R6 path. Output: $R9 = 0 safe file, 1 missing, 2 unsafe.
+  System::Call 'kernel32::GetFileAttributesW(w "$R6") i.r0'
+  ${If} $0 = -1
+    StrCpy $R9 1
+    Return
+  ${EndIf}
+  IntOp $R8 $0 & 0x400
+  ${If} $R8 <> 0
+    StrCpy $R9 2
+    Return
+  ${EndIf}
+  IntOp $R8 $0 & 0x10
+  ${If} $R8 <> 0
+    StrCpy $R9 2
+    Return
+  ${EndIf}
+  StrCpy $R9 0
+FunctionEnd
+
 Function Lv24ValidateTree
   ; Input: $R0 directory path, already verified non-reparse.
   ; Updates $lv24Error: 1 inspect, 2 redirect, 3 locked, 4 too large, 5 unexpected.
@@ -64,6 +104,12 @@ Function Lv24ValidateTree
     ${EndIf}
     IntOp $R5 $R4 & 0x10
     ${If} $R5 <> 0
+      StrCpy $R6 $R3
+      Call Lv24CheckDeletable
+      ${If} $R7 <> 0
+        StrCpy $lv24Error 3
+        Goto lv24_vt_abort
+      ${EndIf}
       IntOp $lv24Depth $lv24Depth + 1
       ${If} $lv24Depth > 16
         StrCpy $lv24Error 4
@@ -146,6 +192,12 @@ Function Lv24ValidateEngine
         StrCpy $lv24Error 5
         Goto lv24_ve_abort
       ${EndIf}
+      StrCpy $R6 $R3
+      Call Lv24CheckDeletable
+      ${If} $R7 <> 0
+        StrCpy $lv24Error 3
+        Goto lv24_ve_abort
+      ${EndIf}
       Push $R0
       Push $R1
       Push $R2
@@ -187,9 +239,18 @@ Function Lv24ValidateEngine
 FunctionEnd
 
 Function Lv24DeleteTree
-  ; Input: $R0 directory path, already validated. Deletes regular contents recursively;
-  ; the caller removes the directory itself. Entry list is collected before deletion so
-  ; no directory handles stay open while child directories are removed.
+  ; Input: $R0 directory path, revalidated as a safe non-reparse directory.
+  ; Deletes regular contents recursively; caller removes the directory itself.
+  ; Entry list is collected before deletion so no directory handles stay open
+  ; while child directories are removed.
+  StrCpy $R6 $R0
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 1
+    Return
+  ${EndIf}
   StrCpy $R7 0
   FindFirst $R1 $R2 "$R0\*.*"
   ${If} $R2 == ""
@@ -280,10 +341,37 @@ FunctionEnd
 
 Function Lv24CleanupEngine
   ; Input: $INSTDIR. Removes leftover files only under engine\lv24-seo.
+  ; Revalidates every path component before deleting so a post-preflight swap
+  ; to a reparse point cannot redirect cleanup outside the installation.
   StrCpy $lv24Error 0
-  System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\engine\lv24-seo\_internal") i.r0'
-  StrCpy $R1 $0
-  ${If} $R1 <> -1
+  StrCpy $R6 "$INSTDIR"
+  Call Lv24CheckSafeDir
+  ${If} $R9 <> 0
+    StrCpy $lv24Error 2
+    Return
+  ${EndIf}
+  StrCpy $R6 "$INSTDIR\engine"
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 1
+    Return
+  ${EndIf}
+  StrCpy $R6 "$INSTDIR\engine\lv24-seo"
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 1
+    Return
+  ${EndIf}
+  StrCpy $R6 "$INSTDIR\engine\lv24-seo\_internal"
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 0
     StrCpy $R0 "$INSTDIR\engine\lv24-seo\_internal"
     Call Lv24DeleteTree
     ${If} $lv24Error <> 0
@@ -296,9 +384,12 @@ Function Lv24CleanupEngine
       Return
     ${EndIf}
   ${EndIf}
-  System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\engine\lv24-seo\lv24-seo.exe") i.r0'
-  StrCpy $R1 $0
-  ${If} $R1 <> -1
+  StrCpy $R6 "$INSTDIR\engine\lv24-seo\lv24-seo.exe"
+  Call Lv24CheckSafeFile
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 0
     SetFileAttributes "$INSTDIR\engine\lv24-seo\lv24-seo.exe" NORMAL
     Delete "$INSTDIR\engine\lv24-seo\lv24-seo.exe"
     System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\engine\lv24-seo\lv24-seo.exe") i.r0'
@@ -307,13 +398,27 @@ Function Lv24CleanupEngine
       Return
     ${EndIf}
   ${EndIf}
-  RMDir "$INSTDIR\engine\lv24-seo"
-  System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\engine\lv24-seo") i.r0'
-  ${If} $0 <> -1
-    StrCpy $lv24Error 6
+  StrCpy $R6 "$INSTDIR\engine\lv24-seo"
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
     Return
+  ${ElseIf} $R9 = 0
+    RMDir "$INSTDIR\engine\lv24-seo"
+    System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\engine\lv24-seo") i.r0'
+    ${If} $0 <> -1
+      StrCpy $lv24Error 6
+      Return
+    ${EndIf}
   ${EndIf}
-  RMDir "$INSTDIR\engine"
+  StrCpy $R6 "$INSTDIR\engine"
+  Call Lv24CheckSafeDir
+  ${If} $R9 = 2
+    StrCpy $lv24Error 2
+    Return
+  ${ElseIf} $R9 = 0
+    RMDir "$INSTDIR\engine"
+  ${EndIf}
   ClearErrors
 FunctionEnd
 

@@ -314,5 +314,77 @@ Uninstall-Installation $junctionInstall
 Assert-Marker
 Remove-Item -LiteralPath $junctionInstall -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $sentinel -Recurse -Force -ErrorAction SilentlyContinue
+
+# A process whose working directory is inside the previous engine tree must
+# cause preflight to abort before mutation; retry succeeds after it exits.
+$dirlockInstall = Join-Path $root 'dirlock-0.10.0'
+Run-Nsis $installer010 "/S /NS /D=$dirlockInstall"
+Assert-Installation $dirlockInstall '0.10.0' '0.18.0'
+$dirlockPath = Join-Path $dirlockInstall 'engine\lv24-seo\_internal\locked-dir\child'
+New-Item -ItemType Directory -Force -Path $dirlockPath | Out-Null
+$dirlockNote = Join-Path $dirlockInstall 'user-notes.txt'
+[IO.File]::WriteAllText($dirlockNote, 'keep dir lock note')
+$holder = $null
+try {
+    $holderStart = [Diagnostics.ProcessStartInfo]::new((Get-Process -Id $PID).Path, '-NoProfile -Command "Start-Sleep -Seconds 120"')
+    $holderStart.UseShellExecute = $false
+    $holderStart.CreateNoWindow = $true
+    $holderStart.WorkingDirectory = $dirlockPath
+    $holder = [Diagnostics.Process]::Start($holderStart)
+    Start-Sleep -Milliseconds 500
+    if ($holder.HasExited) { throw 'Directory lock holder exited early.' }
+    $dirlockCode = Invoke-Nsis $candidatePath "/S /NS /UPDATE /D=$dirlockInstall"
+    if ($dirlockCode -eq 0) { throw 'Upgrade unexpectedly succeeded with a locked engine directory.' }
+} finally {
+    if ($holder) {
+        if (-not $holder.HasExited) { $holder.Kill($true); $holder.WaitForExit() }
+        $holder.Dispose()
+    }
+}
+Assert-Installation $dirlockInstall '0.10.0' '0.18.0'
+if ([IO.File]::ReadAllText($dirlockNote) -ne 'keep dir lock note') { throw 'Unrelated file changed during directory lock abort.' }
+Mark 'directory_lock_abort'
+Run-Nsis $candidatePath "/S /NS /UPDATE /D=$dirlockInstall"
+Assert-Installation $dirlockInstall $ExpectedVersion $ExpectedEngine $ExpectedEngineSha256
+Assert-EngineInventory $dirlockInstall $expectedInventory
+Assert-Marker
+Mark 'directory_lock_retry'
+Uninstall-Installation $dirlockInstall
+Assert-Marker
+Remove-Item -LiteralPath $dirlockInstall -Recurse -Force -ErrorAction SilentlyContinue
+
+# Unexpected engine-root files and excessive nesting must fail preflight
+# without mutating the previous installation.
+$boundsInstall = Join-Path $root 'bounds-0.10.0'
+Run-Nsis $installer010 "/S /NS /D=$boundsInstall"
+Assert-Installation $boundsInstall '0.10.0' '0.18.0'
+$unexpectedFile = Join-Path $boundsInstall 'engine\lv24-seo\unexpected.txt'
+[IO.File]::WriteAllText($unexpectedFile, 'unexpected engine root entry')
+$unexpectedCode = Invoke-Nsis $candidatePath "/S /NS /UPDATE /D=$boundsInstall"
+if ($unexpectedCode -eq 0) { throw 'Upgrade unexpectedly succeeded with an unexpected engine-root entry.' }
+Assert-Installation $boundsInstall '0.10.0' '0.18.0'
+if ([IO.File]::ReadAllText($unexpectedFile) -ne 'unexpected engine root entry') { throw 'Unexpected engine-root entry changed during abort.' }
+Mark 'unexpected_engine_root_abort'
+Remove-Item -LiteralPath $unexpectedFile -Force
+$deepRoot = Join-Path $boundsInstall 'engine\lv24-seo\_internal'
+for ($i = 1; $i -le 17; $i++) {
+    $deepRoot = Join-Path $deepRoot "d$i"
+    New-Item -ItemType Directory -Force -Path $deepRoot | Out-Null
+}
+$deepCode = Invoke-Nsis $candidatePath "/S /NS /UPDATE /D=$boundsInstall"
+if ($deepCode -eq 0) { throw 'Upgrade unexpectedly succeeded with excessive engine nesting.' }
+Assert-Installation $boundsInstall '0.10.0' '0.18.0'
+if (-not (Test-Path -LiteralPath $deepRoot -PathType Container)) { throw 'Deep engine directory was removed during abort.' }
+Mark 'bounded_depth_abort'
+Remove-Item -LiteralPath (Join-Path $boundsInstall 'engine\lv24-seo\_internal\d1') -Recurse -Force
+Run-Nsis $candidatePath "/S /NS /UPDATE /D=$boundsInstall"
+Assert-Installation $boundsInstall $ExpectedVersion $ExpectedEngine $ExpectedEngineSha256
+Assert-EngineInventory $boundsInstall $expectedInventory
+Assert-Marker
+Mark 'preflight_bounds_retry'
+Uninstall-Installation $boundsInstall
+Assert-Marker
+Remove-Item -LiteralPath $boundsInstall -Recurse -Force -ErrorAction SilentlyContinue
+
 if (Test-Path -LiteralPath $reg) { throw 'Registry entry remains after regression scenarios.' }
 Mark 'regression_scenarios_complete'

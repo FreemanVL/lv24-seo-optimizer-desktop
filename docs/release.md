@@ -749,13 +749,14 @@ installer hook now uses the verified registered previous uninstaller path and
 `engine\lv24-seo` directory (`lv24-seo.exe` plus `_internal`). Before any
 mutation it validates that tree: it rejects redirected/reparse paths and
 junctions, unexpected engine-root entries, oversized/deeply nested trees and
-locked files, and it never follows a reparse point. A blocked preflight
-aborts before the previous uninstaller runs, leaving the registered
-installation intact for retry after the blocker is resolved; cleanup failures
-after old-uninstaller removal still require a manual reinstall of a known-good
-installer. Manual rollback explicitly uninstalls the candidate before running
-the older installer; always back up workspace data and verify schema
-compatibility separately.
+locked files or directories, and it never follows a reparse point. Cleanup
+revalidates every path component from `$INSTDIR` down to the engine entries
+before deleting. A blocked preflight aborts before the previous uninstaller
+runs, leaving the registered installation intact for retry after the blocker is
+resolved; cleanup failures after old-uninstaller removal still require a manual
+reinstall of a known-good installer. Manual rollback explicitly uninstalls the
+candidate before running the older installer; always back up workspace data and
+verify schema compatibility separately.
 
 Regression coverage in the same disposable runner:
 - `0.10.0` installed after a legacy `0.9.9` source with stale engine-only files
@@ -764,9 +765,15 @@ Regression coverage in the same disposable runner:
 - Published `0.11.0` baseline upgraded natively to the candidate.
 - A locked engine leftover aborts before mutation while the `0.10.0`
   installation remains registered and intact; retry after unlock succeeds.
+- A process holding the current directory inside `_internal` makes the
+  directory-lock preflight abort before mutation; retry after it exits
+  succeeds.
 - A directory junction inside the previous engine tree aborts before mutation;
   the external target and unrelated files are unchanged; retry after removing
   only the junction succeeds.
+- An unexpected file directly under `engine\lv24-seo` and excessive directory
+  nesting each abort in preflight with the `0.10.0` installation intact; retry
+  after removing the crafted entry succeeds.
 - Uninstalling the candidate preserves the synthetic app-data marker.
 
 ### Signed installer lifecycle extension

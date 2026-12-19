@@ -7,7 +7,7 @@
     "engine_version": "0.18.2",
     "sqlite_schema": 17,
     "local_installer": "src-tauri/target/release/bundle/nsis/LV24 SEO Optimizer_0.11.1_x64-setup.exe",
-    "local_installer_sha256": "826ddb994d3cc98a2fdf6fffaa5195fb727b2e755b11bf39ec15bcc2cfac5cc8",
+    "local_installer_sha256": "88e2fa99a57ec73d2e3cd13e5ae28250d1d46ec5515ac8b70b941b90de777cac",
     "local_engine_sha256": "ff426ef39664d5725426abdc23be95f2a3bcb06e1f09365a169e0f2644f77",
     "local_engine_note": "Rebuilt locally from the pinned 0.18.2 wheel; not the published 0.11.0 engine digest and not a signed release artifact."
   },
@@ -27,8 +27,8 @@
     }
   },
   "fix": {
-    "preinstall_preflight": "Before running the previous uninstaller, validate the registered engine tree: reject reparse points/junctions at any depth and unexpected direct engine-root entries, bound entries at 8192 and depth at 16, and open every regular file with DELETE access to detect locks before mutation.",
-    "post_uninstaller_cleanup": "After the verified previous uninstaller exits successfully, remove only leftover regular files/directories under engine\\lv24-seo: exe plus _internal. The deletion traversal rechecks reparse attributes, refuses to follow links, drains its bounded entry list on error, and never touches files outside that subtree.",
+    "preinstall_preflight": "Before running the previous uninstaller, validate the registered engine tree: reject reparse points/junctions at any depth and unexpected direct engine-root entries, bound entries at 8192 and depth at 16, and open every directory and regular file with DELETE access to detect locked paths before mutation.",
+    "post_uninstaller_cleanup": "After the verified previous uninstaller exits successfully, revalidate every path component from $INSTDIR down to engine\\lv24-seo, _internal and lv24-seo.exe as non-reparse entries, then remove only leftover regular files/directories under engine\\lv24-seo. The recursive deletion rechecks reparse attributes, refuses to follow links, drains its bounded entry list on error, and never touches files outside that subtree.",
     "preserved": "User workspace/configuration/secrets, app data, shortcuts and unrelated files in the install root and engine parent directory remain untouched. A preflight abort leaves the previous installation registered and usable."
   },
   "local_native_tests": {
@@ -36,7 +36,7 @@
     "candidate_stale_scenario": {
       "baseline": "published 0.10.0 + 49 stale files from recorded 0.10.0 install manifest + unrelated root/engine files",
       "exit_code": 0,
-      "elapsed_s": 6.4,
+      "elapsed_s": 7.1,
       "stale_files_remaining": 0,
       "unrelated_root_file_preserved": true,
       "unrelated_engine_file_preserved": true,
@@ -55,6 +55,11 @@
       "locked_file_retry",
       "junction_path_abort",
       "junction_path_retry",
+      "directory_lock_abort",
+      "directory_lock_retry",
+      "unexpected_engine_root_abort",
+      "bounded_depth_abort",
+      "preflight_bounds_retry",
       "regression_scenarios_complete"
     ],
     "result": "pass",
@@ -64,7 +69,12 @@
       "locked_file_abort": "Locked stale engine file caused non-zero exit before registry/main executables were changed; 0.10.0 install still registered and passed engine smoke.",
       "locked_file_retry": "After releasing the lock the same upgrade succeeded with exact engine inventory.",
       "junction_path_abort": "Directory junction inside engine tree caused non-zero exit; outside sentinel and junction link preserved; 0.10.0 install still registered and intact.",
-      "junction_path_retry": "After removing only the junction the same upgrade succeeded; outside sentinel and unrelated file preserved."
+      "junction_path_retry": "After removing only the junction the same upgrade succeeded; outside sentinel and unrelated file preserved.",
+      "directory_lock_abort": "A hidden process whose working directory was inside engine\\lv24-seo\\_internal caused preflight abort with non-zero exit while the 0.10.0 install remained registered and intact.",
+      "directory_lock_retry": "After the holder process exited, the same upgrade succeeded with exact engine inventory.",
+      "unexpected_engine_root_abort": "Unexpected file directly under engine\\lv24-seo caused preflight abort; the 0.10.0 install and crafted file stayed untouched.",
+      "bounded_depth_abort": "Seventeen nested directories under _internal exceeded the depth bound and caused preflight abort; the 0.10.0 install stayed registered and intact.",
+      "preflight_bounds_retry": "After removing crafted entries, the same upgrade succeeded with exact engine inventory."
     }
   },
   "ci": {

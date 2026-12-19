@@ -30,26 +30,30 @@ removed the registry entry.
 - **Preflight before mutation**: validate the existing `engine\lv24-seo` tree
   (`lv24-seo.exe` plus `_internal`) through only regular files/directories:
   reject reparse points/junctions at any depth and unexpected direct engine-root
-  entries; bound total entries at 8192 and depth at 16; open every regular file with
-  `DELETE` access to detect locked files before running the old uninstaller.
+  entries; bound total entries at 8192 and depth at 16; open every directory and
+  regular file with `DELETE` access to detect locked paths before running the old
+  uninstaller.
 - **Bounded cleanup after the registered previous uninstaller** (`/S /UPDATE`):
+  revalidate every path component from `$INSTDIR` through `engine\lv24-seo`,
+  `_internal` and `lv24-seo.exe` as non-reparse entries before deleting; then
   delete leftover regular files and directories only under `engine\lv24-seo`,
   collecting entries before deletion so no directory handle blocks child removal,
   rechecking reparse attributes and refusing to follow links. Never deletes
   `$INSTDIR` root files, sibling files under `engine`, app data or workspace data.
-- **Safe failure**: locked files, junctions/redirected paths, oversized trees and
-  unexpected engine-root entries abort with exit code `1` and a clear message before
-  the old uninstaller runs, leaving the previous installation registered and usable.
+- **Safe failure**: locked files/directories, junctions/redirected paths, oversized
+  or deeply nested trees and unexpected engine-root entries abort with exit code
+  `1` and a clear message before the old uninstaller runs, leaving the previous
+  installation registered and usable.
 
 ## Local native verification
 
 Built candidate `0.11.1` installer locally (unsigned; local engine rebuild from the
-pinned `0.18.2` wheel, SHA-256 `ff426e...`; local installer SHA-256 `826ddb99...`).
+pinned `0.18.2` wheel, SHA-256 `ff426e...`; local installer SHA-256 `88e2fa99...`).
 The real local `0.11.0` install and workspace were not modified; registry keys and
 shortcuts used by disposable test installs were snapshotted and restored exactly.
 
 1. **Exact stale scenario**: public `0.10.0` + 49 stale files + unrelated root and
-   engine-parent files -> candidate `/S /NS /UPDATE` exited `0` in 6.4 s; 0 stale
+   engine-parent files -> candidate `/S /NS /UPDATE` exited `0` in 7.1 s; 0 stale
    files remained, unrelated files were preserved, registry reported `0.11.1`, and
    bundled engine reported `0.18.2`.
 2. **Disposable lifecycle** (temporary copy of [`scripts/test-windows-installer.ps1`](../../scripts/test-windows-installer.ps1)
@@ -58,16 +62,25 @@ shortcuts used by disposable test installs were snapshotted and restored exactly
    `baseline_install`, `upgrade`, `manual_rollback`, `signed_check_download_install`,
    `uninstall_preserves_data`, `legacy_0100_stale_upgrade`, `baseline_0110_upgrade`,
    `locked_file_abort`, `locked_file_retry`, `junction_path_abort`,
-   `junction_path_retry`, `regression_scenarios_complete`.
+   `junction_path_retry`, `directory_lock_abort`, `directory_lock_retry`,
+   `unexpected_engine_root_abort`, `bounded_depth_abort`,
+   `preflight_bounds_retry`, `regression_scenarios_complete`.
 3. **Locked file**: stale file locked with a read-only share caused nonzero abort
    while the `0.10.0` registry entry, desktop executable, engine executable and
    unrelated file remained intact; after release the retry upgraded successfully
    and matched the exact candidate engine inventory.
-4. **Malicious path (junction)**: junction inside `engine\lv24-seo\_internal` caused
+4. **Locked directory**: a hidden process whose working directory was inside
+   `_internal` caused nonzero preflight abort while the `0.10.0` installation stayed
+   registered and intact; after it exited, the retry succeeded.
+5. **Malicious path (junction)**: junction inside `engine\lv24-seo\_internal` caused
    nonzero abort before mutation; the outside sentinel file stayed byte-identical,
    the junction and unrelated install file stayed intact, and the `0.10.0`
    installation remained registered. After removing only the junction, retry
    upgraded successfully with the sentinel and unrelated file preserved.
+6. **Bounds and unexpected layout**: an unexpected file directly under
+   `engine\lv24-seo` and 17 nested directories under `_internal` each aborted in
+   preflight with the `0.10.0` installation intact; removing the crafted entries
+   allowed the same upgrade to succeed.
 
 ## CI and owner gate
 
