@@ -1,7 +1,6 @@
 # Configuration
 
-Status: **desktop configuration contract for `0.11.0` (current release, 2026-12-18; `0.10.0` is
-the previous published line).** The current release `0.11.0` pins `lv24-seo 0.18.2`. The settings
+Status: **desktop configuration contract for `0.11.0` (published, 2026-12-18) and `0.11.1` (source candidate, Windows NSIS cleanup fix; `0.10.0` is the previous published line).** The current line (`0.11.0`/`0.11.1`) pins `lv24-seo 0.18.2`. The settings
 screens implement this contract; the engine-side `seo.toml` semantics below are those of the
 published `lv24-seo 0.18.2` bundle (previous `0.10.0` bundled `0.18.0` with this schema). When the desktop and the engine disagree, the engine is authoritative and the
 desktop must show its validation error instead of silently “fixing” the file. The desktop's

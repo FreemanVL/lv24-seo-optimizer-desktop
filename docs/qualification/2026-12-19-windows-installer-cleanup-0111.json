@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "date": "2026-12-19",
+  "candidate": {
+    "desktop_version": "0.11.1",
+    "status": "source_candidate_prepared_not_published",
+    "engine_version": "0.18.2",
+    "sqlite_schema": 17,
+    "local_installer": "src-tauri/target/release/bundle/nsis/LV24 SEO Optimizer_0.11.1_x64-setup.exe",
+    "local_installer_sha256": "826ddb994d3cc98a2fdf6fffaa5195fb727b2e755b11bf39ec15bcc2cfac5cc8",
+    "local_engine_sha256": "ff426ef39664d5725426abdc23be95f2a3bcb06e1f09365a169e0f2644f77",
+    "local_engine_note": "Rebuilt locally from the pinned 0.18.2 wheel; not the published 0.11.0 engine digest and not a signed release artifact."
+  },
+  "root_cause": {
+    "installed_previous": "0.10.0",
+    "published_installer_sha256": "3b215ceee941d16b76a8b2a06d76380e115350bc612f2149448c97a490530137",
+    "failure": "The 0.10.0 NSIS uninstaller removes only files in its own manifest. Files left by older overlay-based updates remained under engine\\lv24-seo\\_internal. The 0.11.0 PREINSTALL hook aborted after the old uninstaller had already removed the registry entry and main executables, leaving 50 files (uninstall.exe plus 49 stale engine files).",
+    "reproduced_with_0_11_0": {
+      "installer_sha256": "8b0c4c0931f4919722c72ce59a380e4ea8dc7698b24d9ae8934a347c28edc561",
+      "fresh_0_10_0_files": 790,
+      "seeded_stale_files": 49,
+      "simulated_real_0_10_0_files": 839,
+      "exit_code": 1,
+      "remaining_files_after_abort": 50,
+      "uninstall_registry_present_after_abort": false,
+      "remaining_stale_files_in_preupgrade_manifest": 49
+    }
+  },
+  "fix": {
+    "preinstall_preflight": "Before running the previous uninstaller, validate the registered engine tree: reject reparse points/junctions at any depth and unexpected direct engine-root entries, bound entries at 8192 and depth at 16, and open every regular file with DELETE access to detect locks before mutation.",
+    "post_uninstaller_cleanup": "After the verified previous uninstaller exits successfully, remove only leftover regular files/directories under engine\\lv24-seo: exe plus _internal. The deletion traversal rechecks reparse attributes, refuses to follow links, drains its bounded entry list on error, and never touches files outside that subtree.",
+    "preserved": "User workspace/configuration/secrets, app data, shortcuts and unrelated files in the install root and engine parent directory remain untouched. A preflight abort leaves the previous installation registered and usable."
+  },
+  "local_native_tests": {
+    "method": "Local disposable lifecycle using the candidate installer and a temporary copy of scripts/test-windows-installer.ps1 with the CI-only guard relaxed and a temporary app-data marker root; HKCU uninstall/manufacturer keys and shortcuts snapshotted and restored afterwards.",
+    "candidate_stale_scenario": {
+      "baseline": "published 0.10.0 + 49 stale files from recorded 0.10.0 install manifest + unrelated root/engine files",
+      "exit_code": 0,
+      "elapsed_s": 6.4,
+      "stale_files_remaining": 0,
+      "unrelated_root_file_preserved": true,
+      "unrelated_engine_file_preserved": true,
+      "registry_version": "0.11.1",
+      "installed_engine_version": "0.18.2"
+    },
+    "lifecycle_steps": [
+      "baseline_install",
+      "upgrade",
+      "manual_rollback",
+      "signed_check_download_install",
+      "uninstall_preserves_data",
+      "legacy_0100_stale_upgrade",
+      "baseline_0110_upgrade",
+      "locked_file_abort",
+      "locked_file_retry",
+      "junction_path_abort",
+      "junction_path_retry",
+      "regression_scenarios_complete"
+    ],
+    "result": "pass",
+    "checks": {
+      "legacy_0100_stale_upgrade": "Upgrade from 0.10.0 with stale files seeded from a real 0.9.9 install removed stale engine files; unrelated root and engine files preserved; full engine inventory matched candidate.",
+      "baseline_0110_upgrade": "Published 0.11.0 installed then upgraded natively to candidate; full engine inventory and unrelated file preserved.",
+      "locked_file_abort": "Locked stale engine file caused non-zero exit before registry/main executables were changed; 0.10.0 install still registered and passed engine smoke.",
+      "locked_file_retry": "After releasing the lock the same upgrade succeeded with exact engine inventory.",
+      "junction_path_abort": "Directory junction inside engine tree caused non-zero exit; outside sentinel and junction link preserved; 0.10.0 install still registered and intact.",
+      "junction_path_retry": "After removing only the junction the same upgrade succeeded; outside sentinel and unrelated file preserved."
+    }
+  },
+  "ci": {
+    "status": "pending_github_workflow_dispatch",
+    "workflow": "Windows installer lifecycle",
+    "run_url": null
+  },
+  "published": false,
+  "owner_gate": "Tag v0.11.1, production updater signing and publication require the owner-gated Desktop build workflow; no tag or release was created.",
+  "paid_usage": false,
+  "real_local_0_11_0_install_untouched": true,
+  "rollback_preserved": true
+}

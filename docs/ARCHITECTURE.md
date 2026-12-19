@@ -1,6 +1,6 @@
 # Architecture
 
-Status: canonical system design for **LV24 SEO Optimizer Desktop `0.11.0`**. The engine pin and `MIN_ENGINE_VERSION` are `0.18.2`. Previous Desktop 0.10.0 bundles engine 0.18.0; 0.9.9 bundles 0.15.3. The product front door is
+Status: canonical system design for **LV24 SEO Optimizer Desktop `0.11.0` (published) and `0.11.1` (source candidate)**. The engine pin and `MIN_ENGINE_VERSION` are `0.18.2`. Previous published Desktop 0.10.0 bundles engine 0.18.0; 0.9.9 bundles 0.15.3. The product front door is
 [`../README.md`](../README.md), the agent contract is [`../AGENTS.md`](../AGENTS.md), and the
 command-by-command implementation contract is
 [`architecture-details.md`](architecture-details.md). Diagram sources are in
@@ -274,7 +274,7 @@ The desktop never uploads provider data. The only automatic network request is t
 ## 13. Related repos and decisions
 
 - Engine: <https://github.com/LevapVeeskela/lv24-seo-optimizer> — provider adapters, crawl rules,
-  reports, write gate, SQLite schema. Desktop `0.11.0` pins engine `0.18.2`; previous Desktop `0.10.0` pins engine `0.18.0`; Desktop `0.9.9` pinned engine `0.15.3`.
+  reports, write gate, SQLite schema. Desktop `0.11.0` and source candidate `0.11.1` pin engine `0.18.2`; previous Desktop `0.10.0` pins engine `0.18.0`; Desktop `0.9.9` pinned engine `0.15.3`.
 - Public docs portal: <https://seo.lv24.by/> — install, engine/desktop architecture and release
   pages in en/ru/zh.
 - Contracts: [`../contracts/README.md`](../contracts/README.md) — generated schema and CLI fixtures.
@@ -283,4 +283,4 @@ The desktop never uploads provider data. The only automatic network request is t
 - Brain project: `lv24-seo-optimizer-desktop` — durable decisions, attempts and handoffs.
 
 
-Current recovery contract: Desktop 0.11.0 bundles engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.0.md for released features and docs/releases/0.10.0.md for the previous release.
+Current recovery contract: published Desktop 0.11.0 and source candidate 0.11.1 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the prepared Windows NSIS cleanup fix, docs/releases/0.11.0.md for published features and docs/releases/0.10.0.md for the previous release.

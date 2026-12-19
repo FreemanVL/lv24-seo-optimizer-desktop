@@ -135,11 +135,11 @@ export function installMockBridge(payload) {
       version:
         args && typeof args.expectedVersion === "string"
           ? args.expectedVersion
-          : "0.11.0",
+          : "0.11.1",
       installed: false,
     }),
     update_cancel: () => false,
-    "plugin:app|version": () => "0.11.0",
+    "plugin:app|version": () => "0.11.1",
     "plugin:app|name": () => "LV24 SEO Optimizer",
     "plugin:updater|check": () => null,
     "plugin:event|listen": () => 1,

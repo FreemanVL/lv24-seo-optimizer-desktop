@@ -12,7 +12,7 @@ its checksums, its updater signatures or its engine version does not ship.
 
 `0.2.0` was the first multi-platform release; `0.11.0` is the latest published release (2026-12-18),
 `0.10.0` (2026-12-16) is the previous line and `0.9.9` (2026-11-20) is the line before that. `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
-`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the published `0.11.0` release (UX overhaul):
+`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the published `0.11.0` release (UX overhaul) and the `0.11.1` source candidate (Windows NSIS PREINSTALL cleanup fix; not yet published):
 
 - **Windows x64:** unsigned NSIS installer, signed updater `.exe`, portable ZIP.
 - **Linux x64:** AppImage (signed updater), deb and rpm (manual-only).
@@ -20,20 +20,21 @@ its checksums, its updater signatures or its engine version does not ship.
 - **Common:** `latest.json` and `SHA256SUMS.txt`.
 
 Release notes: [`docs/releases/0.11.0.md`](releases/0.11.0.md) for the current published release,
+[`docs/releases/0.11.1.md`](releases/0.11.1.md) for the prepared `0.11.1` source candidate (not published),
 [`docs/releases/0.10.0.md`](releases/0.10.0.md) for the previous line,
 [`docs/releases/0.9.9.md`](releases/0.9.9.md) for the line before that and
 [`docs/releases/0.9.8.md`](releases/0.9.8.md) for the one before that.
 
 Auto-update is enabled for Windows NSIS, macOS `.app` and Linux AppImage. deb, rpm, MSI and the
 portable ZIP are manual-only; the UI disables in-app installation for those bundle types and links
-to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.11.0`) manually once.
+to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.11.0`, or a later published release) manually once.
 
-Release preconditions (for the 0.11.0 release):
+Release preconditions (for the 0.11.1 release):
 
-- `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` all say `0.11.0`.
+- `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` all say `0.11.1`.
 - `scripts/cli-checksums.json` says `0.18.2` and the workflow runs with `engine_version=0.18.2`.
   The release gate rejects a mismatch.
-- `MIN_ENGINE_VERSION` in `src-tauri/src/commands.rs` is `0.18.2`, equal to the `0.11.0` bundle. An
+- `MIN_ENGINE_VERSION` in `src-tauri/src/commands.rs` is `0.18.2`, equal to the `0.11.1` bundle. An
   older engine is reported as incompatible; the desktop does not run commands against it. Verify the
   gate and the pin agree before publishing.
 - CI (web, Rust matrix, contract drift) is green on the exact release commit. The contracts were
@@ -160,7 +161,7 @@ match the pin before uploading.
 
 ### Engine compatibility
 
-- A release build bundles the exact pinned engine version. The `0.11.0` release bundles
+- A release build bundles the exact pinned engine version. The `0.11.1` release bundles
   `lv24-seo 0.18.2`; previous `0.10.0` bundles `0.18.0`; `0.9.9` bundles `lv24-seo 0.15.3`.
 - The shell accepts an engine whose version is at least `MIN_ENGINE_VERSION` and marks an older one
   incompatible with a notice. It does not silently migrate commands to an older engine. The current
@@ -177,14 +178,14 @@ Trigger: **Actions → Desktop build → Run workflow**. It has no push, pull-re
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `engine_version` | string | `0.18.2` for the 0.11.0 release | exact `lv24-seo` version bundled in the sidecar |
+| `engine_version` | string | `0.18.2` for the 0.11.1 release | exact `lv24-seo` version bundled in the sidecar |
 | `signed` | boolean | `false` | request OS signing/notarization; requires paid certificates that this project does not buy |
 | `publish` | boolean | `false` | create a GitHub release after every matrix build passes |
 | `tag` | string | empty | `vX.Y.Z` release tag; required when `publish=true` |
 
 The `engine_version` input must equal `scripts/cli-checksums.json`; the release gate rejects the
 manifest mismatch. The workflow input default and the pin name the same version and are bumped
-together in the release commit (`0.18.2` for the `0.11.0` release). A different value is allowed for a
+together in the release commit (`0.18.2` for the `0.11.1` release). A different value is allowed for a
 rebuild only when `scripts/cli-checksums.json` is updated in the same commit.
 
 ### Matrix
@@ -341,7 +342,7 @@ release build**:
 }
 ```
 
-The values above illustrate the shape; the committed file is authoritative. For the `0.11.0`
+The values above illustrate the shape; the committed file is authoritative. For the `0.11.1`
 release, all four targets in the committed `0.18.2` pin have `null` SHA-256 and size until each
 target is rebuilt and reviewed on a matching host; a pin from an older engine does not carry over
 because the executable changes with the engine. `null` means “not pinned yet”. After a verified local
@@ -396,7 +397,7 @@ fails `npm test` when an artifact is added to one consumer but not the others.
 
 Asset names are normalized before checksums: GitHub replaces spaces with dots. The staging and
 release scripts reject characters GitHub may rewrite and refuse duplicate basenames. The published
-Windows asset is therefore `LV24.SEO.Optimizer_0.11.0_x64-setup.exe`, not the spaced build output.
+Windows asset is therefore `LV24.SEO.Optimizer_0.11.1_x64-setup.exe`, not the spaced build output.
 
 ## 6. Updater signing and `latest.json`
 
@@ -594,7 +595,7 @@ The release job:
 ### Preflight (before running the workflow)
 
 - [ ] CI is green on the pull request that contains the release commit.
-- [ ] `package.json`, `tauri.conf.json`, `Cargo.toml` and the intended tag agree (`0.11.0`).
+- [ ] `package.json`, `tauri.conf.json`, `Cargo.toml` and the intended tag agree (`0.11.1`).
 - [ ] `scripts/cli-checksums.json` says `0.18.2` and `engine_version=0.18.2` will be supplied.
 - [ ] The `engine_version` workflow input default matches the pin (`0.18.2`); the release gate compares
       it with `scripts/cli-checksums.json`.
@@ -605,7 +606,7 @@ The release job:
       `scripts/cli-checksums.json` (strict `verify-sidecar.mjs`), or that target is explicitly
       `null` because its `0.18.2` sidecar has not been rebuilt yet. CI rebuilds are recorded, not
       compared.
-- [ ] README, `docs/*`, `docs/releases/0.11.0.md`, changelog/release notes and the unsigned warning
+- [ ] README, `docs/*`, `docs/releases/0.11.1.md`, changelog/release notes and the unsigned warning
       are current.
 - [ ] Both release detail and updater notes for the source version exist and are nonempty.
       Run `node scripts/check-release-notes.mjs`; the workflow preflight enforces this before
@@ -636,7 +637,7 @@ The release job:
 
 1. Update `scripts/cli-checksums.json` in a PR if the reviewed local build or engine pin changed;
    merge it.
-2. Run **Desktop build** with `publish=true`, the final new `tag` (`v0.11.0`, never rewriting `v0.10.0`), `engine_version=0.18.2`
+2. Run **Desktop build** with `publish=true`, the final new `tag` (`v0.11.1`, never rewriting `v0.11.0`), `engine_version=0.18.2`
    and `signed=false` (unless certificates are actually configured).
 3. Approve the `desktop-release` environment as the repository owner. The release job also requires
    the actor to be the repository owner; a non-owner run is skipped.
@@ -727,13 +728,14 @@ Updater manifest: https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/re
 ## Disposable Windows installer lifecycle
 
 The independent `Windows installer lifecycle` workflow is manual-dispatchable
-and runs on pull requests changing its script or workflow. It builds the
-currently pinned engine and unsigned NSIS candidate on a standard disposable
-Windows runner, verifies the fixed published 0.9.9 baseline hash, installs it,
-upgrades to the candidate, manually rolls back, re-upgrades and uninstalls.
-It checks registry versions, engine versions, the full engine file inventory
-and preservation of a synthetic app-data marker. Partial or complete evidence
-is retained as an artifact. No publication or production signing key is used.
+and runs on pull requests changing its script, workflow or installer hook. It
+builds the currently pinned engine and unsigned NSIS candidate on a standard
+disposable Windows runner, verifies the fixed published 0.9.9, 0.10.0 and
+0.11.0 installer hashes, and runs the installer lifecycle plus regression
+scenarios. It checks registry versions, engine versions, the full engine file
+inventory, preservation of a synthetic app-data marker and preservation of
+unrelated install files. Partial or complete evidence is retained as an
+artifact. No publication or production signing key is used.
 The script refuses execution outside GitHub-hosted Windows Actions or when an
 existing installation/workspace is present. This is installer lifecycle, not
 a signed updater download/install or a SQLite downgrade guarantee. Re-run
@@ -741,14 +743,31 @@ after coordinating the actual engine pin; candidate-only wheels are not used
 by this workflow.
 
 The first lifecycle run found an inventory mismatch after /UPDATE. Tauri
-overlays resources in this mode rather than uninstalling the old version.
-The installer hook attempts cleanup using only the verified registered previous
-uninstaller path and /UPDATE, never recursive deletion; it rejects redirected
-paths and refuses to overlay a remaining engine tree. This is not transactional
-rollback: if installation fails after cleanup, manually reinstall a known-good
+overlays resources in this mode rather than uninstalling the old version. The
+installer hook now uses the verified registered previous uninstaller path and
+`/UPDATE`, then removes leftover engine files only inside the bounded
+`engine\lv24-seo` directory (`lv24-seo.exe` plus `_internal`). Before any
+mutation it validates that tree: it rejects redirected/reparse paths and
+junctions, unexpected engine-root entries, oversized/deeply nested trees and
+locked files, and it never follows a reparse point. A blocked preflight
+aborts before the previous uninstaller runs, leaving the registered
+installation intact for retry after the blocker is resolved; cleanup failures
+after old-uninstaller removal still require a manual reinstall of a known-good
 installer. Manual rollback explicitly uninstalls the candidate before running
 the older installer; always back up workspace data and verify schema
-compatibility separately. The lifecycle workflow must confirm the fix.
+compatibility separately.
+
+Regression coverage in the same disposable runner:
+- `0.10.0` installed after a legacy `0.9.9` source with stale engine-only files
+  seeded from that source, then upgraded to the candidate; stale files are
+  removed and unrelated root/engine files are preserved.
+- Published `0.11.0` baseline upgraded natively to the candidate.
+- A locked engine leftover aborts before mutation while the `0.10.0`
+  installation remains registered and intact; retry after unlock succeeds.
+- A directory junction inside the previous engine tree aborts before mutation;
+  the external target and unrelated files are unchanged; retry after removing
+  only the junction succeeds.
+- Uninstalling the candidate preserves the synthetic app-data marker.
 
 ### Signed installer lifecycle extension
 
