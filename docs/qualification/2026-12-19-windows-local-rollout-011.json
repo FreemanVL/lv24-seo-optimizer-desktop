@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "date": "2026-12-19",
+  "release": {
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "tag_sha": "833086cec71ddde277edd32bb27df9a7b7ff9d77",
+    "engine": "0.18.2",
+    "sqlite_schema": 17,
+    "windows_installer": "LV24.SEO.Optimizer_0.11.0_x64-setup.exe",
+    "windows_installer_sha256": "8b0c4c0931f4919722c72ce59a380e4ea8dc7698b24d9ae8934a347c28edc561"
+  },
+  "preflight": {
+    "desktop_version": "0.10.0",
+    "desktop_exe_sha256": "ff49330a2fa07b5c76371eb014a7c3bccdfe29c1429bd125ca4d2e9fb3d432b8",
+    "installed_files": 839,
+    "engine_version": "0.18.0",
+    "engine_exe_sha256": "267fc9d8a7f6918ed5e1ce7e68e5c3b7e6d8f04ebdccc2d7a406ebdcbc38d6c2",
+    "cli_version": "0.18.2",
+    "process_count": 0,
+    "db_exclusive_handle_check": "not_busy",
+    "workspace_db_sha256": "d7c44169ebdd4829283d87f32824d7cae0ca2e98197634ddb4530604d5176d2c",
+    "workspace_config_sha256": "5770e718cfd18f88b89ba1cf2423b5e585c830afea5c1135a95985f6141578f0",
+    "workspace_gsc_sha256": "bef94b3ee8a507a24075860b90e6631aa0e32a35582841cbe910717bae4633ac",
+    "scheduled_task": {
+      "name": "lv24-seo-indexing",
+      "state": "Ready",
+      "action_script_present": false,
+      "modified": false
+    }
+  },
+  "backup": {
+    "root": "D:\\Backups\\lv24-seo\\20261219T190710Z-rollout-desktop-0100-to-0110",
+    "acl": "current user, SYSTEM, Administrators only",
+    "engine_archive": "lv24-seo-backup-20261219T190739Z.zip",
+    "engine_archive_size": 2009425,
+    "engine_archive_sha256": "5a50897a7dea56db793be1e86841dd0c7b0c24e98033d5efff6fbff4dbc80563",
+    "restore_verify": "ok",
+    "restore_verify_quick_check": "ok",
+    "restore_verify_schema": 17,
+    "restore_verify_integrity_check": "ok",
+    "live_counts_equal_restored": true,
+    "desktop_0_10_0_install_copy_files": 839,
+    "desktop_0_10_0_install_copy_manifest_match": true,
+    "previous_0100_installer_sha256": "3b215ceee941d16b76a8b2a06d76380e115350bc612f2149448c97a490530137",
+    "appdata_files": 3,
+    "localappdata_files": 540,
+    "config_and_credentials_copied": true,
+    "public_0110_installer_downloaded_and_matches_sums": true
+  },
+  "production_updater_attempt": {
+    "gui_detected": {
+      "desktop_text": "Десктоп 0.10.0",
+      "engine_text": "Движок 0.18.0",
+      "update_badge": "Доступна версия 0.11.0. Откройте настройки для установки."
+    },
+    "gui_action": "Download and install invoked via UI Automation",
+    "updater_executed_installer": "LV24 SEO Optimizer-0.11.0-installer.exe /P /UPDATE /R /ARGS",
+    "installer_result": "aborted",
+    "installer_messages": [
+      "Installation Aborted",
+      "Setup was not completed successfully.",
+      "Previous installation cleanup did not complete. Reinstall manually."
+    ],
+    "old_uninstall_key_present_after_abort": false,
+    "desktop_executable_present_after_abort": false,
+    "engine_executable_present_after_abort": false,
+    "remaining_files_after_abort": 50,
+    "remaining_files_in_preupgrade_manifest": 50,
+    "workspace_unchanged_after_abort": true
+  },
+  "recovery": {
+    "method": "manual clean install of SHA-256-verified public 0.11.0 installer (/S)",
+    "installer_sha256": "8b0c4c0931f4919722c72ce59a380e4ea8dc7698b24d9ae8934a347c28edc561",
+    "exit_code": 0,
+    "duration_s": 4.3,
+    "registry_version": "0.11.0",
+    "installed_files": 782,
+    "desktop_version": "0.11.0",
+    "desktop_exe_sha256": "5c553a52999615c8e943e75e6d5176866f2f3e8c8fc0f92e52b0ce723b731cb0",
+    "engine_version": "0.18.2",
+    "engine_exe_sha256": "4a1ec6638d4d3bf0fee2d6bf22e622b8e09ef3c5137a3e7e8d6ff7b4a878454d"
+  },
+  "post_relaunch": {
+    "desktop_version_text": "Десктоп 0.11.0",
+    "engine_version_text": "Движок 0.18.2",
+    "workspace_chip": "lv24.by C:\\0project\\lv24\\seo\\seo.toml",
+    "old_version_texts": [],
+    "update_badge": null,
+    "workspace_loaded": true,
+    "read_only_sidecar_stats_against_real_workspace": true,
+    "closed_cleanly": true,
+    "remaining_processes": []
+  },
+  "data_preservation": {
+    "workspace_db_sha256": "d7c44169ebdd4829283d87f32824d7cae0ca2e98197634ddb4530604d5176d2c",
+    "workspace_db_integrity_check": "ok",
+    "workspace_db_schema_max": 17,
+    "workspace_counts_equal_to_preupgrade_restore": true,
+    "workspace_count_diff": {},
+    "workspace_config_sha256": "5770e718cfd18f88b89ba1cf2423b5e585c830afea5c1135a95985f6141578f0",
+    "workspace_gsc_sha256": "bef94b3ee8a507a24075860b90e6631aa0e32a35582841cbe910717bae4633ac",
+    "app_settings_config_path": "C:\\0project\\lv24\\seo\\seo.toml",
+    "app_settings_ui_locale": "en",
+    "app_settings_window_bounds_unchanged": true
+  },
+  "evidence": {
+    "backup_evidence_dir": "D:\\Backups\\lv24-seo\\20261219T190710Z-rollout-desktop-0100-to-0110\\evidence",
+    "files": [
+      "preflight.json",
+      "backup-summary.json",
+      "backup-create-0180.json",
+      "backup-restore-verify-pre.json",
+      "pre-db-inventory.json",
+      "backup-artifacts.json",
+      "public-0110-installer.json",
+      "pre-update-ui.json",
+      "updater-installer-failure.json",
+      "manual-clean-install-0110.json",
+      "post-relaunch-ui.json",
+      "post-close-db-inventory.json",
+      "final-rollout-result.json"
+    ]
+  },
+  "outcome": {
+    "status": "deployed_and_verified_after_manual_clean_install_recovery",
+    "in_app_update_cleanup_path": "failed_on_real_0.10.0_install",
+    "rollback_artifact_preserved": true,
+    "paid_usage": false,
+    "provider_calls": false
+  }
+}
