@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "date": "2026-12-19",
+  "machine": {
+    "os": "macOS 27.3 (26C62)",
+    "arch": "arm64",
+    "cpu": "Apple M5 Pro",
+    "native": true
+  },
+  "release": {
+    "sqlite_schema": 17,
+    "version": "0.11.0",
+    "published_at": "2026-12-18T18:29:17Z",
+    "tag_sha": "833086cec71ddde277edd32bb27df9a7b7ff9d77",
+    "tag": "v0.11.0",
+    "engine": "0.18.2",
+    "run_id": 50349239837,
+    "run_url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50349239837",
+    "run_jobs": {
+      "Release preflight": "success",
+      "Build windows-x64": "success",
+      "Build macos-arm64": "success",
+      "Build macos-x64": "success",
+      "Build linux-x64": "success",
+      "Owner-gated release": "success"
+    },
+    "github_release": {
+      "url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/releases/tag/v0.11.0",
+      "is_draft": false,
+      "is_prerelease": false
+    }
+  },
+  "public_sha256_verification": {
+    "ok": true,
+    "sha256sums_txt": "bd7f729dd4528757ce33c34042b46ea68fa4e18f9afcee00be02dbc9eee35662",
+    "dmg_aarch64": "648180f1c8b0c619f9bbd50d93a792134117352e0c9039f2bd81ac4815dd0369",
+    "app_tar_gz_aarch64": "05e9d335582e1dd4c5bd63eba9a89f913110c82581facf8fba4a89c23ae31de6",
+    "app_tar_gz_aarch64_sig": "6f64b92e6864887a4cf1348e5efc36139b72ce186849f411745e8d8310c04f73",
+    "latest_json": "58a053d1c29ae3179656d6308a495080bb0a77c4929c82c5a8eb76c18c664c07",
+    "matches_sha256sums": true,
+    "matches_github_asset_digests": true,
+    "manifest_version": "0.11.0",
+    "manifest_pub_date": "2026-12-18T18:29:03Z",
+    "manifest_arm64_signature_equals_sig_asset": true,
+    "independent_ed25519_minisign": {
+      "ok": true,
+      "key_id": "7a92bfc51ba915e1",
+      "signed_version": "0.11.0",
+      "payload_valid": true,
+      "trusted_comment_signature_valid": true,
+      "payload_tamper_rejected": true,
+      "version_comment_tamper_rejected": true
+    }
+  },
+  "dmg_and_bundle": {
+    "mount_command": "hdiutil attach -readonly -nobrowse -noautoopen -mountpoint <SCRATCH>/mnt <SCRATCH>/published/LV24.SEO.Optimizer_0.11.0_aarch64.dmg",
+    "mount_read_only": true,
+    "mount_options": "hfs, local, nodev, nosuid, read-only, noowners, nobrowse",
+    "volume_app": "LV24 SEO Optimizer.app",
+    "bundle_identifier": "by.lv24.seo.desktop",
+    "CFBundleShortVersionString": "0.11.0",
+    "CFBundleVersion": "0.11.0",
+    "LSMinimumSystemVersion": "13.0",
+    "app_files": 156,
+    "engine_files": 152,
+    "desktop_arch": "arm64",
+    "engine_arch": "arm64",
+    "desktop_sha256": "3cd890ec5af2ae26308f208b2cb52eccc282b64f270f51b18a35ea2e51daa356",
+    "engine_sha256": "88b320c7090a39219873019a66dc406fdcfca06074db812ed57e627e66cdca9c",
+    "app_tree_sha256": "6d47d9178bed3ca5ff87bba8be8a5e19ca84a932692e57a4e779cff35515460d",
+    "codesign_flags": "0x2(adhoc)",
+    "codesign_app_verify": "valid on disk; satisfies its Designated Requirement",
+    "codesign_engine_verify": "valid on disk; satisfies its Designated Requirement",
+    "gatekeeper_spctl_assessment": "rejected (unsigned/not notarized; no Gatekeeper bypass attempted)",
+    "detached": true,
+    "disposable_workspace": true
+  },
+  "engine_smoke": {
+    "command": "Contents/Resources/engine/lv24-seo/lv24-seo version --json",
+    "env": "env -i with disposable HOME and TMPDIR",
+    "exit_code": 0,
+    "ok": true,
+    "name": "lv24-seo",
+    "version": "0.18.2",
+    "meta_version": "0.18.2",
+    "capabilities_schema_version": 1,
+    "warnings": []
+  },
+  "native_launch_smoke": {
+    "mode": "disposable app copy launched directly under sandbox-exec write isolation (writes allowed only in scratch) with disposable HOME, TMPDIR and XDG directories",
+    "alive_after_8s": true,
+    "tauri_window_created": true,
+    "isolated_paths_created": [
+      "Library/Application Support/by.lv24.seo.desktop/exports",
+      "Library/Logs/by.lv24.seo.desktop/LV24 SEO Optimizer.log"
+    ],
+    "updater_manifest_check_observed": true,
+    "updater_announced_version": "0.11.0",
+    "terminated_cleanly_on_sigterm": true,
+    "limitations": [
+      "Write-isolated sandbox blocked WKWebView cache creation; WebKit content process logged termination/restart and no UI interaction or settings persistence was exercised.",
+      "System WebKit helper processes outside sandbox-exec refreshed caches/statistics under the existing real ~/Library/Caches/by.lv24.seo.desktop and ~/Library/WebKit/by.lv24.seo.desktop; the new tauri-origin LocalStorage directory was removed."
+    ],
+    "real_install_app_bundle_unchanged": true,
+    "real_application_support_unchanged": true,
+    "real_logs_unchanged": true
+  },
+  "isolated_macos_update_smoke": {
+    "timestamp_utc": "2026-12-19T19:11:32Z",
+    "mode": "real Tauri updater plugin 2.14.1 with production tauri.conf.json updater config (production pubkey + requireSignedVersion=true + GitHub latest.json endpoint); mock app current version 0.10.0; disposable arm64 app bundle; real signed .app.tar.gz",
+    "endpoint": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/releases/latest/download/latest.json",
+    "target": "darwin-aarch64",
+    "mocked_current_version": "0.10.0",
+    "check": {
+      "available_version": "0.11.0",
+      "current_version": "0.10.0"
+    },
+    "download": {
+      "bytes": 32937069,
+      "sha256": "05e9d335582e1dd4c5bd63eba9a89f913110c82581facf8fba4a89c23ae31de6",
+      "matches_public_release_asset": true,
+      "plugin_verify": "production signature valid",
+      "tampered_payload_verify": "rejected",
+      "tampered_payload_install": "rejected"
+    },
+    "install": {
+      "result": "ok",
+      "installed_version": "0.11.0",
+      "installed_engine_version": "0.18.2",
+      "codesign_verify": "valid on disk; satisfies its Designated Requirement",
+      "installed_tree_sha256": "effd75ec81fccbbf023a81347fa667d02e5640e5e8090ab4775e97d5519ca636",
+      "matches_dmg_bundle_tree": true,
+      "disposable_bundle_swapped_atomically_without_admin": true
+    },
+    "limitations": [
+      "Updater plugin invoked directly; no WebView UI click or relaunch.",
+      "Disposable baseline was the 0.11.0 DMG bundle with mock current version 0.10.0; the real installed app and app data were untouched."
+    ]
+  },
+  "isolation_restore": {
+    "pre_existing_real_install_version": "0.2.2",
+    "real_install_bundle_unchanged": true,
+    "real_application_support_unchanged": true,
+    "real_logs_unchanged": true,
+    "webkit_cache_side_effect": "WKWebView helper refreshed NetworkCache (Version 17 -> Version 18) and ResourceLoadStatistics DBs under the existing real Library caches; app config/user workspace not touched.",
+    "scratch_cleaned": true,
+    "no_lv24_seo_processes_remaining": true
+  }
+}
