@@ -78,13 +78,23 @@
     }
   },
   "ci": {
-    "status": "pending_github_workflow_dispatch",
+    "status": "success",
     "workflow": "Windows installer lifecycle",
-    "run_url": null
+    "run_url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50538425530",
+    "run_id": 50538425530,
+    "head_sha": "3a81e606b1c485ce14845594fb5c7f4dc1138fb6",
+    "conclusion": "success",
+    "standard_ci": {
+      "run_id": 50538419635,
+      "conclusion": "success",
+      "url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50538419635",
+      "head_sha": "3a81e606b1c485ce14845594fb5c7f4dc1138fb6"
+    }
   },
   "published": false,
   "owner_gate": "Tag v0.11.1, production updater signing and publication require the owner-gated Desktop build workflow; no tag or release was created.",
   "paid_usage": false,
   "real_local_0_11_0_install_untouched": true,
-  "rollback_preserved": true
+  "rollback_preserved": true,
+  "code_commit": "3a81e606b1c485ce14845594fb5c7f4dc1138fb6"
 }

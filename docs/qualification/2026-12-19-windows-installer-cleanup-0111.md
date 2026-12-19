@@ -84,8 +84,17 @@ shortcuts used by disposable test installs were snapshotted and restored exactly
 
 ## CI and owner gate
 
-`Windows installer lifecycle` workflow was extended (same script) to cover all
-scenarios above on a disposable GitHub-hosted Windows runner. CI run URL/result is
-recorded in the JSON evidence once dispatched. Publication is **not** performed:
-tag `v0.11.1`, production updater signing, GitHub release creation and post-release
-rollout remain owner-gated.
+`Windows installer lifecycle` workflow was extended (same script) to cover the
+disposable lifecycle and regression scenarios above on a GitHub-hosted Windows
+runner. Final candidate code commit
+`3a81e606b1c485ce14845594fb5c7f4dc1138fb6` passed:
+
+- `Windows installer lifecycle`: run
+  [`50538425530`](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50538425530)
+  (`success`).
+- Standard CI (web, contracts, Rust matrix, audit): run
+  [`50538419635`](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50538419635)
+  (`success`).
+
+Publication is **not** performed: tag `v0.11.1`, production updater signing, GitHub
+release creation and post-release rollout remain owner-gated.
