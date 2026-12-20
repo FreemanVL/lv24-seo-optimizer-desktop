@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "date": "2026-12-20",
+  "release": {
+    "version": "0.11.1",
+    "tag": "v0.11.1",
+    "tag_sha": "094cd021534623e9dab9b857d44b1b5cc36c84bb",
+    "engine": "0.18.2",
+    "sqlite_schema": 17,
+    "windows_installer": "LV24.SEO.Optimizer_0.11.1_x64-setup.exe",
+    "windows_installer_sha256": "3bc5c04219e684d71ddbd7fa139960c6e2c7de6743fb22e86c16b0f94683c21b"
+  },
+  "preflight": {
+    "desktop_version": "0.11.0",
+    "desktop_exe_sha256": "5c553a52999615c8e943e75e6d5176866f2f3e8c8fc0f92e52b0ce723b731cb0",
+    "installed_files": 782,
+    "engine_version": "0.18.2",
+    "engine_exe_sha256": "4a1ec6638d4d3bf0fee2d6bf22e622b8e09ef3c5137a3e7e8d6ff7b4a878454d",
+    "cli_version": "0.18.2",
+    "process_count": 0,
+    "db_exclusive_handle_check": "not_busy",
+    "workspace_db_sha256": "6fe87623fe921bda0c33145e140956a5c9c7565c583ced0e2dc595137b041407",
+    "workspace_db_size": 12754944,
+    "workspace_config_sha256": "5770e718cfd18f88b89ba1cf2423b5e585c830afea5c1135a95985f6141578f0",
+    "workspace_gsc_sha256": "bef94b3ee8a507a24075860b90e6631aa0e32a35582841cbe910717bae4633ac",
+    "scheduled_task": {
+      "name": "lv24-seo-indexing",
+      "state": "Ready",
+      "enabled": true,
+      "action_execute": "C:\\WINDOWS\\System32\\wscript.exe",
+      "action_args": "//B //Nologo C:\\Users\\Veeskela\\.config\\lv24-seo\\schedule\\lv24-seo-indexing.vbs",
+      "action_vbs_exists": true
+    },
+    "registry_version": "0.11.0",
+    "app_state_file_counts": {
+      "appdata": 3,
+      "localappdata": 541
+    },
+    "vendor_registry_key_note": "The initial preflight captured the Uninstall key but not HKCU\\Software\\lv24\\LV24 SEO Optimizer; the latter contained a stale disposable-test path. The retry corrected it and verified both keys against the real install path before dispatch."
+  },
+  "backup": {
+    "root": "D:\\Backups\\lv24-seo\\20261220T032852Z-rollout-desktop-0110-to-0111",
+    "acl": "current user, SYSTEM, Administrators only",
+    "engine_archive": "D:\\Backups\\lv24-seo\\20261220T032852Z-rollout-desktop-0110-to-0111\\engine-backup-0.18.2\\lv24-seo-backup-20261220T033206Z.zip",
+    "engine_archive_size": 2184542,
+    "engine_archive_sha256": "fd989ed0249ddc6f5c7dd1582b725d8f3e44be249d9619d6ed992574b830b771",
+    "restore_verify": "restored",
+    "restore_verify_quick_check": "ok",
+    "restore_verify_schema": 17,
+    "restore_verify_integrity_check": "ok",
+    "live_counts_equal_restored": true,
+    "desktop_0_11_0_install_copy_files": 782,
+    "desktop_0_11_0_install_copy_manifest_match": true,
+    "previous_0110_installer": "D:\\Backups\\lv24-seo\\20261220T032852Z-rollout-desktop-0110-to-0111\\downloads\\LV24.SEO.Optimizer_0.11.0_x64-setup.exe",
+    "previous_0110_installer_sha256": "8b0c4c0931f4919722c72ce59a380e4ea8dc7698b24d9ae8934a347c28edc561",
+    "public_0111_installer_downloaded_and_matches_sums": true,
+    "appdata_files": 3,
+    "localappdata_files": 541,
+    "config_and_credentials_copied": true,
+    "workspace_count_diff": {}
+  },
+  "first_install_attempt_stale_vendor_registry": {
+    "observed": {
+      "path": "C:\\Users\\Veeskela\\AppData\\Local\\Temp\\lv24-final-stale\\install",
+      "exists": true,
+      "files": 782,
+      "desktop_version": "0.11.1",
+      "desktop_sha256": "e82433e79556f117e42ac7ecbbb76fbaa0a6ac865daf3ef6c56d5a0ac35287f5",
+      "engine_sha256": "44dbf549b173328af55d3daf017cb49522c7a6244bc1e3bb295c9db373b5282e",
+      "vendor_registry_default": "C:\\Users\\Veeskela\\AppData\\Local\\Temp\\lv24-final-stale\\install",
+      "registry_location": "\"C:\\Users\\Veeskela\\AppData\\Local\\Temp\\lv24-final-stale\\install\"",
+      "registry_version": "0.11.1"
+    },
+    "root_cause": "The NSIS installer reads HKCU\\Software\\lv24\\LV24 SEO Optimizer default value via RestorePreviousInstallLocation (generated installer.nsi lines 2466-2468). That vendor key contained a stale disposable-test path (C:\\Users\\Veeskela\\AppData\\Local\\Temp\\lv24-final-stale\\install), so the first /UPDATE installed the signed 0.11.1 package there and auto-relaunched from that path. The real 0.11.0 install at %LOCALAPPDATA%\\LV24 SEO Optimizer was not replaced.",
+    "recovery": {
+      "temp_app_pid": 47432,
+      "temp_app_closed_and_sidecars_stopped": true,
+      "temp_install_path_removed": true,
+      "vendor_registry_default_restored": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer",
+      "uninstall_registry_version_restored": "0.11.0",
+      "uninstall_registry_location_restored": "\"C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\"",
+      "real_install_desktop_version_after_recovery": "0.11.0",
+      "real_install_desktop_sha256_after_recovery": "5c553a52999615c8e943e75e6d5176866f2f3e8c8fc0f92e52b0ce723b731cb0",
+      "real_install_engine_version_after_recovery": "0.18.2"
+    },
+    "real_install_not_upgraded": true
+  },
+  "production_updater_attempt": {
+    "gui_detected": {
+      "desktop_text": "Десктоп 0.11.0",
+      "engine_text": "Движок 0.18.2",
+      "update_badge": "Доступна версия 0.11.1. Откройте настройки для установки."
+    },
+    "update_panel_confirmed": {
+      "current_version_text": "Текущая версия: 0.11.0",
+      "available_version_text": "Версия 0.11.1",
+      "download_button": "Скачать и установить",
+      "download_button_enabled": true
+    },
+    "gui_action": "Download and install invoked via UI Automation in the real 0.11.0 app",
+    "old_app": {
+      "pid": 48540,
+      "path": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\\lv24-seo-desktop.exe"
+    },
+    "vendor_registry_default_before": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer",
+    "updater_executed_installer": {
+      "pid": 42108,
+      "path": "C:\\Users\\Veeskela\\AppData\\Local\\Temp\\LV24 SEO Optimizer-0.11.1-updater-TKs4A4\\LV24 SEO Optimizer-0.11.1-installer.exe",
+      "command_line": "\"C:\\Users\\Veeskela\\AppData\\Local\\Temp\\LV24 SEO Optimizer-0.11.1-updater-TKs4A4\\LV24 SEO Optimizer-0.11.1-installer.exe\" /P /UPDATE /R /ARGS"
+    },
+    "installer_seen": true,
+    "old_app_exited": true,
+    "old_app_exit_utc": "2026-12-20T03:41:46.1969085Z",
+    "registry_changed_utc": "2026-12-20T03:41:51.4041317Z",
+    "registry_version_after": "0.11.1",
+    "relaunched": true,
+    "relaunch_observed_utc": "2026-12-20T03:41:54.0701921Z",
+    "new_app_pid": 51216,
+    "new_app_path": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\\lv24-seo-desktop.exe",
+    "new_app_path_matches_expected": true,
+    "ui_version_texts": [
+      "Десктоп 0.11.1"
+    ],
+    "ui_engine_texts": [
+      "Движок 0.18.2"
+    ],
+    "ui_update_badge_after": []
+  },
+  "post_relaunch": {
+    "desktop_version_text": "Десктоп 0.11.1",
+    "engine_version_text": "Движок 0.18.2",
+    "workspace_chip": "lv24.by C:\\0project\\lv24\\seo\\seo.toml",
+    "old_version_texts": [],
+    "update_badge": null,
+    "workspace_loaded": true,
+    "read_only_sidecar_stats_against_real_workspace": true,
+    "closed_cleanly": true,
+    "lingering_sidecar_pids_stopped": [
+      43488,
+      70132
+    ],
+    "remaining_processes": []
+  },
+  "final_install": {
+    "registry_version": "0.11.1",
+    "registry_location": "\"C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\"",
+    "vendor_registry_default": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer",
+    "desktop_version": "0.11.1",
+    "desktop_exe_sha256": "e82433e79556f117e42ac7ecbbb76fbaa0a6ac865daf3ef6c56d5a0ac35287f5",
+    "installed_files": 782,
+    "engine_version": "0.18.2",
+    "engine_exe_sha256": "44dbf549b173328af55d3daf017cb49522c7a6244bc1e3bb295c9db373b5282e",
+    "shortcuts": [
+      {
+        "Path": "C:\\Users\\Veeskela\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\LV24 SEO Optimizer.lnk",
+        "Target": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\\lv24-seo-desktop.exe"
+      },
+      {
+        "Path": "C:\\Users\\Veeskela\\Desktop\\LV24 SEO Optimizer.lnk",
+        "Target": "C:\\Users\\Veeskela\\AppData\\Local\\LV24 SEO Optimizer\\lv24-seo-desktop.exe"
+      }
+    ]
+  },
+  "data_preservation": {
+    "workspace_db_sha256": "6fe87623fe921bda0c33145e140956a5c9c7565c583ced0e2dc595137b041407",
+    "workspace_db_integrity_check": "ok",
+    "workspace_db_quick_check": "ok",
+    "workspace_db_schema_max": 17,
+    "workspace_db_table_count": 31,
+    "workspace_counts_equal_to_preupgrade_restore": true,
+    "workspace_count_diff": {},
+    "workspace_config_sha256": "5770e718cfd18f88b89ba1cf2423b5e585c830afea5c1135a95985f6141578f0",
+    "workspace_gsc_sha256": "bef94b3ee8a507a24075860b90e6631aa0e32a35582841cbe910717bae4633ac",
+    "app_settings_config_path": "C:\\0project\\lv24\\seo\\seo.toml",
+    "app_settings_ui_locale": "en",
+    "app_settings_window_bounds_unchanged": true,
+    "app_settings_hash_matches_backup": true
+  },
+  "evidence": {
+    "backup_evidence_dir": "D:\\Backups\\lv24-seo\\20261220T032852Z-rollout-desktop-0110-to-0111\\evidence",
+    "files": [
+      "acl-backup-root.txt",
+      "attempt1-wrong-target-gui-update-flow.json",
+      "attempt1-wrong-target-post-relaunch-ui-tree.json",
+      "attempt1-wrong-target-post-relaunch-ui.json",
+      "backup-create-0182.err",
+      "backup-create-0182.json",
+      "backup-restore-verify-pre.err",
+      "backup-restore-verify-pre.json",
+      "backup-summary.json",
+      "db-pre.json",
+      "desktop-0.11.0-install-copy-manifest.txt",
+      "desktop-0.11.0-install-manifest.txt",
+      "final-rollout-result.json",
+      "gui-update-flow.json",
+      "live-vs-restored-pre.json",
+      "post-close-db.json",
+      "post-relaunch-ui-tree.json",
+      "post-relaunch-ui.json",
+      "post-upgrade-db.json",
+      "post-upgrade-state.json",
+      "pre-update-ui-tree.json",
+      "pre-update-ui.json",
+      "preflight.json",
+      "recovery-to-0.11.0-baseline.json",
+      "restore-verify-pre-db.json",
+      "update-panel-before-install-tree.json",
+      "update-panel-before-install.json",
+      "wrong-target-first-attempt.json",
+      "wrong-target-temp-install-manifest.txt"
+    ]
+  },
+  "outcome": {
+    "status": "deployed_and_verified_after_recovering_stale_vendor_registry_key",
+    "production_gui_update_from": "0.11.0",
+    "production_gui_update_to": "0.11.1",
+    "automatic_relaunch": true,
+    "manual_install_used_for_upgrade": false,
+    "rollback_artifact_preserved": true,
+    "paid_usage": false,
+    "provider_calls": false
+  }
+}

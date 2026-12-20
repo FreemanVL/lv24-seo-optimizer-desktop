@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "date": "2026-12-20",
+  "release": {
+    "version": "0.11.1",
+    "published_at": "2026-12-20T03:13:52Z",
+    "tag": "v0.11.1",
+    "tag_sha": "094cd021534623e9dab9b857d44b1b5cc36c84bb",
+    "engine": "0.18.2",
+    "sqlite_schema": 17,
+    "run_id": 50564040333,
+    "run_url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50564040333"
+  },
+  "public_crypto_verification": {
+    "ok": true,
+    "version": "0.11.1",
+    "tag": "v0.11.1",
+    "tag_sha": "094cd021534623e9dab9b857d44b1b5cc36c84bb",
+    "functional_source_sha": "094cd021534623e9dab9b857d44b1b5cc36c84bb",
+    "functional_paths_unchanged": true,
+    "changed_nonfunctional": [],
+    "run": {
+      "id": 50564040333,
+      "url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50564040333",
+      "jobs": {
+        "Release preflight": "success",
+        "Build macos-arm64": "success",
+        "Build macos-x64": "success",
+        "Build linux-x64": "success",
+        "Build windows-x64": "success",
+        "Owner-gated release": "success"
+      }
+    },
+    "github_release": {
+      "url": "https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/releases/tag/v0.11.1",
+      "published_at": "2026-12-20T03:13:52Z"
+    },
+    "assets": {
+      "LV24-SEO-Optimizer_0.11.1_x64-portable.zip": "6460ef0a65975a2f724264dd11f444f2a7bdcd13a752a9f92a943b09f74c2668",
+      "LV24-SEO-Optimizer_0.11.1_x64-portable.zip.sha256": "f3b353a666505411a0b1ec359526723d25560cf1606ba3a9138fdc68260db1ed",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm": "edfc1516d7b416f4402b2f8a9e8770803187d5ea6ca7d04e9ed8261eb616b36c",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm.sig": "911421ea06087f6de434cef38e8a3fc1f6f02bb6638c72834bb6448d8770b94a",
+      "LV24.SEO.Optimizer_0.11.1_aarch64.app.tar.gz": "2207c26a0beb8210b3d4b0becc1ca4976b4cd7974a89192a435ed03c5a0363bd",
+      "LV24.SEO.Optimizer_0.11.1_aarch64.app.tar.gz.sig": "7a5bae9f59553de89d4b399e4417c5c01673d3098e61ea67d48efb1fe5adb577",
+      "LV24.SEO.Optimizer_0.11.1_aarch64.dmg": "bbc619c6118bafe2cbe5ebdeff5b5df0a4e2da5269b70896f24d55045af1182c",
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage": "b4aace71d90f601ec3886f1e86889d510745a391505aaa0d6a76f5fa62a830ba",
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage.sig": "b71d069aa42fb74b9d39f3a9e5cecde195a9b65bf0f551a5cb913395602c1621",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb": "5b4f0626bf13ae95a21f23453401fe8c36b25c31250d663dd75863b5e1982995",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb.sig": "8e06a7eaae20947bf317faaf31d8366312da4ced12841e63f99cf47fc855eea6",
+      "LV24.SEO.Optimizer_0.11.1_x64-setup.exe": "3bc5c04219e684d71ddbd7fa139960c6e2c7de6743fb22e86c16b0f94683c21b",
+      "LV24.SEO.Optimizer_0.11.1_x64-setup.exe.sig": "ae83b8f3f9232791bc436cccc76f6ec38c962a4774442603badd9ab7e3dfd5ac",
+      "LV24.SEO.Optimizer_0.11.1_x64.app.tar.gz": "5e19c390704d8b81e71a8b095608dcdeeb359f307ff02735fb872db3b12c41af",
+      "LV24.SEO.Optimizer_0.11.1_x64.app.tar.gz.sig": "14ae62371ffb7e926114c65380eb65a4a87e51da893f05de7f2003544773ee9e",
+      "LV24.SEO.Optimizer_0.11.1_x64.dmg": "55d9d3ced0a3bd079feffba0726ae44c366226ffeadfc2dd2cd0f27fa9be9c72",
+      "SHA256SUMS.txt": "763429eba82e35dd4ff622fef9b3de7d3c57466c58c71dd83f463ccd818790bc",
+      "latest.json": "de19fcab83841373fa4daa2875201839c8f5ecdeddac571800c45dff51aabe36"
+    },
+    "sums_entries": 17,
+    "latest_platforms": [
+      "darwin-aarch64",
+      "darwin-aarch64-app",
+      "darwin-x86_64",
+      "darwin-x86_64-app",
+      "linux-x86_64",
+      "linux-x86_64-appimage",
+      "linux-x86_64-deb",
+      "linux-x86_64-rpm",
+      "windows-x86_64",
+      "windows-x86_64-nsis"
+    ],
+    "signed_assets_verified": [
+      "LV24.SEO.Optimizer_0.11.1_x64-setup.exe",
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage",
+      "LV24.SEO.Optimizer_0.11.1_aarch64.app.tar.gz",
+      "LV24.SEO.Optimizer_0.11.1_x64.app.tar.gz",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm"
+    ],
+    "tamper_checks": "rejected_for_each_signed_asset"
+  },
+  "linux_evidence": {
+    "ci_job": "Build linux-x64",
+    "ci_conclusion": "success",
+    "published_assets_verified": [
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage",
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage.sig",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb.sig",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm.sig"
+    ],
+    "updater_signatures_verified": [
+      "LV24.SEO.Optimizer_0.11.1_amd64.AppImage",
+      "LV24.SEO.Optimizer_0.11.1_amd64.deb",
+      "LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm"
+    ],
+    "latest_platform_entries_verified": [
+      "linux-x86_64",
+      "linux-x86_64-appimage",
+      "linux-x86_64-deb",
+      "linux-x86_64-rpm"
+    ],
+    "native_runtime_retested": false,
+    "documented_limit": "docs/releases/0.11.0.md and docs/qualification/2026-12-18-windows-release-011.md record that Linux native installation and updater execution were not re-run for that line. 0.11.1 changes only the Windows NSIS cleanup path and carries the same 0.11.0 Linux/macOS behavior and engine 0.18.2. This release verifies the Linux build job, published assets and updater signatures; it does not claim a fresh Linux native runtime run."
+  },
+  "paid_usage": false,
+  "credentials_used": "public GitHub release/run reads only; no private keys or provider credentials"
+}

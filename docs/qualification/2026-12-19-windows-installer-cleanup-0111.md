@@ -1,8 +1,12 @@
 # Windows NSIS PREINSTALL cleanup fix - Desktop 0.11.1 candidate
 
-Date: 2026-12-19. Status: local candidate verification; **not published**. Published
-Desktop remains `0.11.0` (engine `0.18.2`, SQLite schema 17; previous `0.10.0`).
-Machine-readable evidence: [`2026-12-19-windows-installer-cleanup-0111.json`](2026-12-19-windows-installer-cleanup-0111.json).
+Date: 2026-12-19. Status: local and CI candidate verification, subsequently **published as
+`v0.11.1` on 2026-12-20** from commit `094cd021534623e9dab9b857d44b1b5cc36c84bb` (engine `0.18.2`,
+SQLite schema 17). The candidate-state evidence below is preserved as recorded on 2026-12-19; see
+[`2026-12-20-windows-release-0111.md`](2026-12-20-windows-release-0111.md) and
+[`2026-12-20-windows-local-rollout-0111.md`](2026-12-20-windows-local-rollout-0111.md) for the
+post-publication release/signature verification and real Windows rollout.
+Machine-readable candidate evidence: [`2026-12-19-windows-installer-cleanup-0111.json`](2026-12-19-windows-installer-cleanup-0111.json).
 No paid service, production signing key, provider credential or provider call was used.
 
 ## Root cause
@@ -96,5 +100,8 @@ runner. Final candidate code commit
   [`50538419635`](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/actions/runs/50538419635)
   (`success`).
 
-Publication is **not** performed: tag `v0.11.1`, production updater signing, GitHub
-release creation and post-release rollout remain owner-gated.
+At the time of this candidate record, publication was not yet performed: tag `v0.11.1`, production
+updater signing, GitHub release creation and post-release rollout were owner-gated. The owner-gated
+run `50564040333` subsequently published `v0.11.1` on 2026-12-20; post-publication evidence is in
+[`2026-12-20-windows-release-0111.md`](2026-12-20-windows-release-0111.md) and
+[`2026-12-20-windows-local-rollout-0111.md`](2026-12-20-windows-local-rollout-0111.md).
