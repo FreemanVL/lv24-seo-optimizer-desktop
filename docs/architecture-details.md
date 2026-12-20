@@ -4,10 +4,10 @@ Companion to [`ARCHITECTURE.md`](ARCHITECTURE.md): this file keeps the full comm
 implementation contract, including the allow-lists and per-command argument rules. The canonical
 summary, diagrams and invariants are in `ARCHITECTURE.md`.
 
-Status: **implementation contract for the `0.11.0` release (`2026-12-18`) and the `0.11.1` source candidate (Windows NSIS cleanup fix); previous published `0.10.0` was the `2026-12-16` line.** The Rust command bridge and product screens are implemented in this
+Status: **implementation contract for the `0.11.1` release (`2026-12-20`, Windows NSIS cleanup fix) and the published `0.11.0` line (`2026-12-18`); previous published `0.10.0` was the `2026-12-16` line.** The Rust command bridge and product screens are implemented in this
 repository.
 Where this document describes a control, it is the requirement that implementation must satisfy. The
-pinned engine for the `0.11.0` release and `0.11.1` candidate is `lv24-seo 0.18.2`; previous `0.10.0` bundles `0.18.0` and `0.9.9` bundled the engine that keeps TLS facts on ordinary
+pinned engine for the `0.11.1` release and `0.11.0` is `lv24-seo 0.18.2`; previous `0.10.0` bundles `0.18.0` and `0.9.9` bundled the engine that keeps TLS facts on ordinary
 responses, counts CJK ideographs as words, restyles the weekly report email, and keeps the
 security-headers, tls-certificate, schema-required and a11y-basics crawl rules and the `0.9.4` hidden
 WScript launcher for Windows scheduled jobs, the `0.9.3` Connect-card OAuth readiness (eight engine
@@ -513,7 +513,7 @@ the draft is created.
 See [`docs/release.md`](release.md) and [`docs/security.md`](security.md).
 
 
-Current recovery contract: published Desktop 0.11.0 and source candidate 0.11.1 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the prepared Windows NSIS cleanup fix, docs/releases/0.11.0.md for published features and docs/releases/0.10.0.md for the previous release.
+Current recovery contract: published Desktop 0.11.1 and 0.11.0 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the Windows NSIS cleanup fix release, docs/releases/0.11.0.md for the previous release's features and docs/releases/0.10.0.md for the earlier release.
 
 ## Engine interface declarations
 

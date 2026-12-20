@@ -25,12 +25,12 @@ telemetry, no local HTTP API, no SERP scraping.
 
 | Item | Value |
 |---|---|
-| Version | Published `0.11.0` (2026-12-18, engine `0.18.2`, UX overhaul); source candidate `0.11.1` (Windows NSIS cleanup fix); previous `0.10.0` (2026-12-16) |
-| Ship state | 0.11.0 remains the published release on GitHub Releases for Windows x64, Linux x64 and macOS arm64/x64; 0.11.1 is a source candidate pending owner-gated qualification and publication; 0.10.0 remains available for rollback |
+| Version | Published `0.11.1` (2026-12-20, engine `0.18.2`, Windows NSIS cleanup fix); previous `0.11.0` (2026-12-18, engine `0.18.2`, UX overhaul); older `0.10.0` (2026-12-16) |
+| Ship state | 0.11.1 is the published release on GitHub Releases for Windows x64, Linux x64 and macOS arm64/x64; 0.11.0 and 0.10.0 remain available for rollback |
 | Visibility | public, Apache-2.0 |
 | Repo | <https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop> |
 | Prod | none - local app; updater manifest at `releases/latest/download/latest.json` |
-| Engine | Published 0.11.0 and source candidate 0.11.1 bundle `lv24-seo 0.18.2`; previous 0.10.0 bundles `0.18.0`; 0.9.9 bundles `0.15.3` |
+| Engine | Published 0.11.1 and 0.11.0 bundle `lv24-seo 0.18.2`; previous 0.10.0 bundles `0.18.0`; 0.9.9 bundles `0.15.3` |
 | Auto-update | Windows NSIS, macOS `.app`, Linux AppImage; deb/rpm/portable ZIP are manual |
 
 ## At a glance
@@ -54,13 +54,13 @@ Verify `SHA256SUMS.txt` before running an installer.
 
 | Platform | Assets | Auto-update |
 |---|---|---|
-| Windows 10/11 x64 | `LV24.SEO.Optimizer_0.11.0_x64-setup.exe` (+ `.exe.sig`), `LV24-SEO-Optimizer_0.11.0_x64-portable.zip` (+ `.zip.sha256`) | NSIS only; portable ZIP is manual |
-| Linux x64 | `LV24.SEO.Optimizer_0.11.0_amd64.AppImage` (+ `.AppImage.sig`), `LV24.SEO.Optimizer_0.11.0_amd64.deb` (+ `.deb.sig`), `LV24.SEO.Optimizer-0.11.0-1.x86_64.rpm` (+ `.rpm.sig`) | AppImage only; deb/rpm are manual |
-| macOS 13+ arm64/x64 | `LV24.SEO.Optimizer_0.11.0_aarch64.dmg` / `LV24.SEO.Optimizer_0.11.0_x64.dmg`, `.app.tar.gz` (+ `.sig`) | `.app` only; DMG is the first install |
+| Windows 10/11 x64 | `LV24.SEO.Optimizer_0.11.1_x64-setup.exe` (+ `.exe.sig`), `LV24-SEO-Optimizer_0.11.1_x64-portable.zip` (+ `.zip.sha256`) | NSIS only; portable ZIP is manual |
+| Linux x64 | `LV24.SEO.Optimizer_0.11.1_amd64.AppImage` (+ `.AppImage.sig`), `LV24.SEO.Optimizer_0.11.1_amd64.deb` (+ `.deb.sig`), `LV24.SEO.Optimizer-0.11.1-1.x86_64.rpm` (+ `.rpm.sig`) | AppImage only; deb/rpm are manual |
+| macOS 13+ arm64/x64 | `LV24.SEO.Optimizer_0.11.1_aarch64.dmg` / `LV24.SEO.Optimizer_0.11.1_x64.dmg`, `.app.tar.gz` (+ `.sig`) | `.app` only; DMG is the first install |
 
 The Windows NSIS installer needs WebView2 (shipped with Windows 11 and most updated Windows 10; the
 installer can fetch it). macOS uses **System Settings → Privacy & Security → Open Anyway** on first
-launch. Full install notes and limitations: [`docs/releases/0.11.0.md`](docs/releases/0.11.0.md); candidate fix notes: [`docs/releases/0.11.1.md`](docs/releases/0.11.1.md); previous release: [`docs/releases/0.10.0.md`](docs/releases/0.10.0.md); older line: [`docs/releases/0.9.9.md`](docs/releases/0.9.9.md).
+launch. Full install notes and limitations: [`docs/releases/0.11.1.md`](docs/releases/0.11.1.md); previous release: [`docs/releases/0.11.0.md`](docs/releases/0.11.0.md); older line: [`docs/releases/0.10.0.md`](docs/releases/0.10.0.md); `0.9.9`: [`docs/releases/0.9.9.md`](docs/releases/0.9.9.md).
 
 ## Quick start (5 verified commands)
 
@@ -144,4 +144,4 @@ Apache-2.0. See [LICENSE](LICENSE). Provider data belongs to the property owner;
 not resell it.
 
 
-Current recovery contract: published Desktop 0.11.0 and source candidate 0.11.1 bundle engine 0.18.2 (schema 17). The previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the prepared Windows NSIS cleanup fix, docs/releases/0.11.0.md for published features and limitations, and docs/releases/0.10.0.md for the previous release.
+Current recovery contract: published Desktop 0.11.1 and 0.11.0 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the Windows NSIS cleanup fix release, docs/releases/0.11.0.md for the previous release's features and limitations, and docs/releases/0.10.0.md for the earlier release.

@@ -10,24 +10,25 @@ its checksums, its updater signatures or its engine version does not ship.
 
 ## 1. Release state
 
-`0.2.0` was the first multi-platform release; `0.11.0` is the latest published release (2026-12-18),
-`0.10.0` (2026-12-16) is the previous line and `0.9.9` (2026-11-20) is the line before that. `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
-`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the published `0.11.0` release (UX overhaul) and the `0.11.1` source candidate (Windows NSIS PREINSTALL cleanup fix; not yet published):
+`0.2.0` was the first multi-platform release; `0.11.1` is the latest published release (2026-12-20,
+Windows NSIS PREINSTALL cleanup fix), `0.11.0` (2026-12-18) is the previous line, `0.10.0` (2026-12-16)
+is the line before that and `0.9.9` (2026-11-20) is older. `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`, `0.9.1`,
+`0.9.0`, `0.8.0`, `0.7.0`, `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0` and `0.2.3` are kept for rollback. The `0.10.1` source candidate was never published; its engine pin `0.18.2` is carried into the published `0.11.0` and `0.11.1` releases:
 
 - **Windows x64:** unsigned NSIS installer, signed updater `.exe`, portable ZIP.
 - **Linux x64:** AppImage (signed updater), deb and rpm (manual-only).
 - **macOS arm64/x64:** DMG plus signed `.app.tar.gz` updater archives.
 - **Common:** `latest.json` and `SHA256SUMS.txt`.
 
-Release notes: [`docs/releases/0.11.0.md`](releases/0.11.0.md) for the current published release,
-[`docs/releases/0.11.1.md`](releases/0.11.1.md) for the prepared `0.11.1` source candidate (not published),
-[`docs/releases/0.10.0.md`](releases/0.10.0.md) for the previous line,
-[`docs/releases/0.9.9.md`](releases/0.9.9.md) for the line before that and
+Release notes: [`docs/releases/0.11.1.md`](releases/0.11.1.md) for the current published release,
+[`docs/releases/0.11.0.md`](releases/0.11.0.md) for the previous line,
+[`docs/releases/0.10.0.md`](releases/0.10.0.md) for the line before that,
+[`docs/releases/0.9.9.md`](releases/0.9.9.md) for older line and
 [`docs/releases/0.9.8.md`](releases/0.9.8.md) for the one before that.
 
 Auto-update is enabled for Windows NSIS, macOS `.app` and Linux AppImage. deb, rpm, MSI and the
 portable ZIP are manual-only; the UI disables in-app installation for those bundle types and links
-to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.11.0`, or a later published release) manually once.
+to the release page. `0.1.0` has no updater, so `0.1.0` users must install the current release (`0.11.1`, or a later published release) manually once.
 
 Release preconditions (for the 0.11.1 release):
 
@@ -161,7 +162,7 @@ match the pin before uploading.
 
 ### Engine compatibility
 
-- A release build bundles the exact pinned engine version. The `0.11.1` release bundles
+- A release build bundles the exact pinned engine version. The `0.11.1` and `0.11.0` releases bundle
   `lv24-seo 0.18.2`; previous `0.10.0` bundles `0.18.0`; `0.9.9` bundles `lv24-seo 0.15.3`.
 - The shell accepts an engine whose version is at least `MIN_ENGINE_VERSION` and marks an older one
   incompatible with a notice. It does not silently migrate commands to an older engine. The current

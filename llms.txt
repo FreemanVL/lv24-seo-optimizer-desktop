@@ -15,10 +15,10 @@
   secrets, path approvals, CSP and update trust.
 - [Release runbook](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/release.md):
   versioning, CI gates, manual release, assets and rollback.
-- [Current release 0.11.0](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.11.0.md):
+- [Current release 0.11.1](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.11.1.md):
+  Windows NSIS PREINSTALL cleanup fix on engine 0.18.2 (published 2026-12-20).
+- [Previous release 0.11.0](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.11.0.md):
   bundled engine 0.18.2, UX overhaul and known limits (0.10.0 bundled 0.18.0; 0.9.9 bundled 0.15.3).
-- [Source candidate 0.11.1](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/docs/releases/0.11.1.md):
-  Windows NSIS PREINSTALL cleanup fix on engine 0.18.2 (not published).
 - [Documentation portal](https://seo.lv24.by/desktop/): desktop overview in English, Russian and Chinese.
 - [Agent entry](https://github.com/LevapVeeskela/lv24-seo-optimizer-desktop/blob/main/AGENTS.md):
   commands, invariants, contract-drift rule, version checklist.
@@ -32,4 +32,4 @@
   12 tools, 3 resources, 3 prompts.
 
 
-Current recovery contract: published Desktop 0.11.0 and source candidate 0.11.1 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the prepared Windows NSIS cleanup fix, docs/releases/0.11.0.md for published features and docs/releases/0.10.0.md for the previous release.
+Current recovery contract: published Desktop 0.11.1 and 0.11.0 bundle engine 0.18.2 (schema 17). Previous Desktop 0.10.0 bundles engine 0.18.0; Desktop 0.9.9 bundles engine 0.15.3. See docs/releases/0.11.1.md for the Windows NSIS cleanup fix release, docs/releases/0.11.0.md for the previous release's features, and docs/releases/0.10.0.md for the earlier release.

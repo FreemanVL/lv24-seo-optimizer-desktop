@@ -17,7 +17,7 @@ Read in this order:
 | [`configuration.md`](configuration.md) | settings model, patch/backup/atomic save, reserved fields |
 | [`security.md`](security.md) | threat model, secrets, path rules, CSP, update trust |
 | [`release.md`](release.md) | versioning, CI gates, manual release workflow, assets, rollback |
-| [`releases/`](releases/) | per-version release notes (`0.11.0` published 2026-12-18 with UX overhaul; `0.11.1` source candidate for Windows NSIS cleanup; `0.10.0` previous; `0.9.9` older) |
+| [`releases/`](releases/) | per-version release notes (`0.11.1` published 2026-12-20 with Windows NSIS cleanup fix; `0.11.0` previous 2026-12-18; `0.10.0` older; `0.9.9` older) |
 
 ## Diagrams
 

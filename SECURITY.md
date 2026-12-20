@@ -2,10 +2,10 @@
 
 ## Supported versions
 
-`lv24-seo-optimizer-desktop` is **released**. `0.11.0` is the current published release and the latest
-published line (2026-12-18), pinning engine `0.18.2`; `0.11.1` is a source candidate for the Windows
-NSIS cleanup fix on the same engine `0.18.2` (not published); `0.10.0` (2026-12-16) is the previous
-published line. `0.9.9` (2026-11-20), `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`,
+`lv24-seo-optimizer-desktop` is **released**. `0.11.1` is the current published release and the latest
+published line (2026-12-20), pinning engine `0.18.2` (Windows NSIS installer cleanup fix on the
+`0.11.0` engine line); `0.11.0` (2026-12-18) is the previous published line; `0.10.0` (2026-12-16) is
+the line before that. `0.9.9` (2026-11-20), `0.9.8`, `0.9.7`, `0.9.6`, `0.9.5`, `0.9.4`, `0.9.3`, `0.9.2`,
 `0.9.1`, `0.9.0` and `0.8.0` remain available for rollback. `0.1.0` is a Windows-only preview with
 no updater and is upgraded manually. Security fixes are provided for the latest release line; older
 pre-1.0 lines are not maintained unless stated in the release notes.
@@ -151,7 +151,7 @@ Read [`docs/security.md`](docs/security.md) for the full model. The essentials:
   registered when it spawned them; nothing is matched by image name, so another installed copy or a
   terminal run is untouched. If a tracked sidecar cannot be stopped, the install is blocked with
   `UPDATE_ENGINE_BUSY` rather than starting an installer that would fail on a locked file.
-- `0.1.0` has no updater. Install the current published release (`0.11.0`, or a later published release) manually once; auto-update works from `0.2.0` onward.
+- `0.1.0` has no updater. Install the current published release (`0.11.1`, or a later published release) manually once; auto-update works from `0.2.0` onward.
 - A signature failure blocks the artifact and points to the release page. It is not treated as an
   offline error and the same artifact is not retried.
 
